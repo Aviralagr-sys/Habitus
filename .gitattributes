@@ -1,0 +1,4 @@
+acceptance*/** text eol=lf
+acceptance*/ text eol=lf
+loop_state/** text eol=lf
+loop_state/ text eol=lf

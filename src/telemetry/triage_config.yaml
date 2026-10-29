@@ -1,0 +1,60 @@
+# triage_config.yaml — V5 Triage Engine Configuration
+version: 1
+
+thresholds:
+  attribution_share_min: 0.70
+  user_idle_ms_max: 300000  # 5 minutes
+  inbound_dominance_ratio: 0.70
+  outbound_dominance_ratio: 0.70
+  max_exe_size_mb: 50
+  socket_cap_per_process_per_tick: 50
+  mad_floors:
+    cpu_pct: 1.0
+    memory_min_mb: 1.0
+    memory_pct_median: 0.01
+    io_min_bytes: 1024.0
+    io_pct_median: 0.01
+
+# N5: Approved dev roots per-device, default empty
+approved_dev_roots: {}
+
+os_events:
+  defender:
+    1000:
+      name: "scan_started"
+      enabled: true
+      category: "os_maintenance"
+    1001:
+      name: "scan_completed"
+      enabled: true
+      category: "os_maintenance"
+    1002:
+      name: "scan_cancelled"
+      enabled: true
+      category: "os_maintenance"
+    2000:
+      name: "signature_update_success"
+      enabled: true
+      category: "os_maintenance"
+  windows_update:
+    19:
+      name: "installation_successful"
+      enabled: false  # N7: Unverified from memory, disabled until laptop message text confirmed
+      category: "os_maintenance"
+    20:
+      name: "installation_failed"
+      enabled: false  # N7: Unverified from memory, disabled until laptop message text confirmed
+      category: "os_maintenance"
+    43:
+      name: "installation_started"
+      enabled: false  # N7: Unverified from memory, disabled until laptop message text confirmed
+      category: "os_maintenance"
+    44:
+      name: "update_download_success"
+      enabled: false  # N7: Unverified from memory, disabled until laptop message text confirmed
+      category: "os_maintenance"
+  kernel_power:
+    107:
+      name: "resume_from_sleep"
+      enabled: false  # N7: Unverified from memory, disabled until laptop message text confirmed
+      category: "os_maintenance"

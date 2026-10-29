@@ -1,0 +1,81 @@
+# ransomware_catalog.yaml: thresholds and word lists for the mass-file-activity ("ransomware indicators") detector.
+# Everything the detector decides comes from this file and ransomware.py; nothing is learned from the person's files.
+# The agent reports only COUNTS per 10-second window (created / modified / deleted / renamed files, how many folders
+# were touched, how often each file extension appeared). It never reports a file name, a path or any file content.
+
+window:
+  judge_s: 60            # activity is judged over the newest 60 seconds of windows
+  history_s: 900         # windows older than this are no longer used as evidence for a live finding
+  retain_hours: 24       # windows are deleted after this long
+
+thresholds:              # each is "at least this many in the judged 60 seconds"
+  heavy_changes: 300         # created+modified+deleted+renamed
+  very_heavy_changes: 1500
+  spread_dirs: 15            # distinct folders touched
+  mass_rename: 100
+  rename_ratio: 0.30         # renamed / all changes
+  unfamiliar_ext_files: 40   # files that appeared with ONE extension that is not in common_extensions
+  double_ext: 25             # renames that kept the old name and appended an extension (report.docx -> report.docx.locked)
+  note_files: 3              # newly created files whose names look like a ransom note
+  mass_delete: 200
+  backup_touch: 5            # changes inside backup / restore locations or to backup-type files
+  exec_changed: 20           # program files (.exe .dll .ps1 ...) created or changed
+  writer_share: 0.70         # one program wrote at least this share of the bytes written meanwhile
+
+points:                      # how much each observed signal adds to the evidence score
+  heavy_changes: 2
+  very_heavy_changes: 1      # added on top of heavy_changes
+  spread_dirs: 1
+  mass_rename: 2
+  unfamiliar_ext_files: 3
+  double_ext: 3
+  note_files: 3
+  mass_delete: 1
+  backup_touch: 2
+  exec_changed: 1
+  overflow: 2                # the operating system dropped file events because there were too many
+  writer_risky: 2            # the main writer runs from Temp/Downloads, or its signature is invalid
+  writer_unsigned: 1
+  bulk_create_damper: -2     # almost all new files, common extensions, no rename: looks like unzip / install / download
+  signed_writer_damper: -1   # a signed program in Program Files / Windows did the writing
+
+levels:                      # evidence score -> how sure we are, and how serious it is if true
+  high:   {min_score: 8, severity: critical}
+  medium: {min_score: 5, severity: high}
+  low:    {min_score: 3, severity: low}     # "unusual file activity": shown, never pops up
+
+# Extensions that are normal to see created or renamed in bulk. Anything else, appearing on dozens of files at once,
+# is "unfamiliar". Not exhaustive on purpose: an unfamiliar extension is one signal among several, never a verdict.
+common_extensions: [
+  txt, md, rtf, doc, docx, xls, xlsx, ppt, pptx, pdf, odt, ods, odp, csv, tsv, json, xml, yaml, yml, toml, ini, cfg, conf, log,
+  jpg, jpeg, png, gif, bmp, tif, tiff, webp, svg, ico, heic, raw, cr2, nef, psd, ai, eps,
+  mp3, wav, flac, aac, m4a, ogg, wma, mp4, mkv, avi, mov, wmv, webm, flv, m4v, srt,
+  zip, rar, 7z, gz, tgz, tar, bz2, xz, iso, cab,
+  exe, dll, msi, sys, bat, cmd, ps1, psm1, vbs, js, jar, apk, lnk, url,
+  py, pyc, pyi, ipynb, java, class, c, h, cpp, hpp, cs, go, rs, rb, php, ts, tsx, jsx, css, scss, html, htm, vue, sql, sh, kt, swift, lua, r, m,
+  map, lock, tmp, temp, bak, part, crdownload, download, partial, db, sqlite, sqlite3, wal, shm, dat, bin, pkl, npy, npz, h5, pt, pth, onnx, parquet, feather,
+  ttf, otf, woff, woff2, eml, msg, ics, vcf, pem, crt, cer, key, pub, gpg, env, gitignore, gitattributes, o, obj, pdb, a, lib, so, dylib, whl, egg
+]
+
+# Wording on a file name that suggests a ransom note. Matching happens on the agent, in memory; only the COUNT leaves the laptop.
+note_name_patterns:
+  - 'decrypt'
+  - 'recover[_ .-]*(your[_ .-]*)?files'
+  - 'restore[_ .-]*(your[_ .-]*)?files'
+  - 'how[_ .-]*to[_ .-]*(decrypt|recover|restore|unlock)'
+  - 'ransom'
+  - 'your[_ .-]*files[_ .-]*(are|have)'
+  - '^[!@_]+(read[_ .-]*me|readme|instructions|help)'
+  - '(read[_ .-]*me|instructions|help)[_ .-]*(to[_ .-]*)?(decrypt|restore|recover)'
+  - 'files[_ .-]*encrypted'
+
+# Folder names (any segment, case-insensitive) that count as backup / recovery locations.
+backup_segments: [windowsimagebackup, backup, backups, 'system volume information', shadow, vss, recovery, restore]
+backup_extensions: [bak, bkf, bkp, vhd, vhdx, wbcat, tib, mrimg, wim]
+executable_extensions: [exe, dll, sys, scr, com, bat, cmd, ps1, vbs, js, msi, jar, cpl, ocx]
+
+# Folders that are never watched by default: bulk changes there are routine and would drown the signal.
+default_excluded_dirs: [node_modules, .git, __pycache__, .venv, venv, .cache, site-packages, .gradle, .m2, .npm, .yarn,
+                        .next, .nuxt, target, build, dist, obj, bin, .idea, .vscode, appdata]
+# Folders watched by default, relative to the person's profile folder.
+default_roots: [Documents, Desktop, Pictures, Downloads, Videos, Music]

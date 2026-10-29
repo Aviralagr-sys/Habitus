@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telemetry Platform Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-dark">
+  <div class="app-container">
+    <!-- Left Navigation -->
+    <nav class="sidebar" aria-label="Main Navigation">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">TP</div>
+        <div class="brand-title">
+          <span class="brand-name">Telemetry</span>
+          <span class="brand-tag">Platform</span>
+        </div>
+      </div>
+
+      <ul class="nav-list">
+        <li class="nav-item">
+          <button type="button" class="nav-link active" data-page="overview" id="nav-overview">
+            <span class="nav-icon" aria-hidden="true">&#9776;</span>
+            <span class="nav-text">Overview</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" data-page="alerts" id="nav-alerts">
+            <span class="nav-icon" aria-hidden="true">&#9888;</span>
+            <span class="nav-text">Alerts</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" data-page="metrics" id="nav-metrics">
+            <span class="nav-icon" aria-hidden="true">&#128200;</span>
+            <span class="nav-text">Metrics</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" data-page="settings" id="nav-settings">
+            <span class="nav-icon" aria-hidden="true">&#9881;</span>
+            <span class="nav-text">Settings</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button type="button" class="theme-toggle" id="theme-toggle-btn" aria-label="Toggle theme">
+          <span class="theme-icon" aria-hidden="true">&#9728;</span>
+          <span class="theme-label" id="theme-label">Light Theme</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content" id="main-content">
+      <!-- Top Action Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="page-title">Overview</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="status-indicator-box">
+            <span class="pulse-dot" id="live-dot" aria-hidden="true"></span>
+            <span class="status-text" id="refresh-status">Updated 0s ago</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Offline Banner -->
+      <div class="offline-banner hidden" id="offline-banner" role="alert">
+        <span class="alert-icon" aria-hidden="true">&#9888;</span>
+        <span class="banner-text">Agent/server offline — upstream telemetry service is currently unavailable.</span>
+      </div>
+
+      <!-- PAGE 1: Overview -->
+      <section class="page-section active" id="page-overview" aria-labelledby="nav-overview">
+        <!-- Global Health Strip -->
+        <div class="health-strip-container">
+          <h2 class="section-subtitle">Global Health Indicators</h2>
+          <div class="health-strip" id="health-strip">
+            <div class="stat-pill">
+              <span class="stat-label">Pending Outbox</span>
+              <span class="stat-val" id="stat-outbox-pending">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Dead Outbox</span>
+              <span class="stat-val" id="stat-outbox-dead">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Blind Spot Windows</span>
+              <span class="stat-val" id="stat-blind-spots">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Alerts (High)</span>
+              <span class="stat-val alert-high-text" id="stat-alerts-high">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Alerts (Medium)</span>
+              <span class="stat-val alert-med-text" id="stat-alerts-medium">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Devices Section -->
+        <div class="devices-section">
+          <div class="section-header-row">
+            <h2 class="section-subtitle">Registered Devices</h2>
+            <span class="device-count-badge" id="device-count-badge">0 devices</span>
+          </div>
+          <div class="device-grid" id="device-cards-grid">
+            <!-- Dynamically populated cards -->
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: Alerts -->
+      <section class="page-section hidden" id="page-alerts" aria-labelledby="nav-alerts">
+        <!-- Filter Controls -->
+        <div class="alerts-filter-bar">
+          <div class="filter-group">
+            <label for="filter-severity">Severity:</label>
+            <select id="filter-severity" class="select-control">
+              <option value="all">All Severities</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-device">Device:</label>
+            <select id="filter-device" class="select-control">
+              <option value="all">All Devices</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-time">Time:</label>
+            <select id="filter-time" class="select-control">
+              <option value="all">All Time</option>
+              <option value="1h">Last 1 hour</option>
+              <option value="24h">Last 24 hours</option>
+              <option value="7d">Last 7 days</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Alerts Layout: Table + Detail Stepper Panel -->
+        <div class="alerts-layout">
+          <div class="alerts-table-wrapper card">
+            <table class="data-table" id="alerts-table">
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Device</th>
+                  <th scope="col">Severity</th>
+                  <th scope="col">Verdict</th>
+                  <th scope="col">Last Seen</th>
+                  <th scope="col">Count</th>
+                </tr>
+              </thead>
+              <tbody id="alerts-tbody">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <aside class="alert-detail-panel card" id="alert-detail-panel" aria-label="Alert Cascade Detail">
+            <div class="detail-header">
+              <h3 class="detail-title" id="detail-alert-title">Select an alert to inspect cascade</h3>
+              <p class="detail-meta" id="detail-alert-meta"></p>
+            </div>
+
+            <!-- 5-Step Stepper in Fixed Order -->
+            <div class="triage-stepper" id="triage-stepper">
+              <!-- Step 1: Normal user activity -->
+              <div class="stepper-step" data-step-index="0" id="step-0">
+                <div class="step-marker-col">
+                  <div class="step-circle" id="circle-0">1</div>
+                  <div class="step-line"></div>
+                </div>
+                <div class="step-content">
+                  <div class="step-title-row">
+                    <span class="step-title">Normal user activity</span>
+                    <span class="step-badge" id="badge-0">pending</span>
+                  </div>
+                  <p class="step-desc" id="desc-0">Evaluates whether active user input account for resource usage.</p>
+                </div>
+              </div>
+
+              <!-- Step 2: Your apps -->
+              <div class="stepper-step" data-step-index="1" id="step-1">
+                <div class="step-marker-col">
+                  <div class="step-circle" id="circle-1">2</div>
+                  <div class="step-line"></div>
+                </div>
+                <div class="step-content">
+                  <div class="step-title-row">
+                    <span class="step-title">Your apps</span>
+                    <span class="step-badge" id="badge-1">pending</span>
+                  </div>
+                  <p class="step-desc" id="desc-1">Checks catalog of installed software and legitimate desktop tools.</p>
+                </div>
+              </div>
+
+              <!-- Step 3: Windows/software -->
+              <div class="stepper-step" data-step-index="2" id="step-2">
+                <div class="step-marker-col">
+                  <div class="step-circle" id="circle-2">3</div>
+                  <div class="step-line"></div>
+                </div>
+                <div class="step-content">
+                  <div class="step-title-row">
+                    <span class="step-title">Windows/software</span>
+                    <span class="step-badge" id="badge-2">pending</span>
+                  </div>
+                  <p class="step-desc" id="desc-2">Correlates system maintenance, defender scans, and updates.</p>
+                </div>
+              </div>
+
+              <!-- Step 4: Network -->
+              <div class="stepper-step" data-step-index="3" id="step-3">
+                <div class="step-marker-col">
+                  <div class="step-circle" id="circle-3">4</div>
+                  <div class="step-line"></div>
+                </div>
+                <div class="step-content">
+                  <div class="step-title-row">
+                    <span class="step-title">Network</span>
+                    <span class="step-badge" id="badge-3">pending</span>
+                  </div>
+                  <p class="step-desc" id="desc-3">Inspects active sockets and external outbound endpoints.</p>
+                </div>
+              </div>
+
+              <!-- Step 5: Cyber-threat -->
+              <div class="stepper-step" data-step-index="4" id="step-4">
+                <div class="step-marker-col">
+                  <div class="step-circle" id="circle-4">5</div>
+                </div>
+                <div class="step-content">
+                  <div class="step-title-row">
+                    <span class="step-title">Cyber-threat</span>
+                    <span class="step-badge" id="badge-4">pending</span>
+                  </div>
+                  <p class="step-desc" id="desc-4">Final verdict: unclassified elevated usage or confirmed anomaly.</p>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- PAGE 3: Metrics -->
+      <section class="page-section hidden" id="page-metrics" aria-labelledby="nav-metrics">
+        <div class="metrics-toolbar">
+          <div class="filter-group">
+            <label for="metrics-device-select">Device:</label>
+            <select id="metrics-device-select" class="select-control">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+
+          <div class="time-range-group" role="group" aria-label="Time range selector">
+            <button type="button" class="btn-range active" data-range="1h">1h</button>
+            <button type="button" class="btn-range" data-range="6h">6h</button>
+            <button type="button" class="btn-range" data-range="24h">24h</button>
+            <button type="button" class="btn-range" data-range="48h">48h</button>
+          </div>
+
+          <div class="view-mode-toggle">
+            <button type="button" class="btn-view-toggle" id="btn-3d-toggle">
+              <span class="btn-icon" aria-hidden="true">&#9646;</span>
+              <span>Toggle 3D Ribbon</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="range-notice hidden" id="range-notice" role="status">
+          <!-- Shown if range is not supported by server -->
+        </div>
+
+        <!-- 2D Canvas Chart (Default) -->
+        <div class="chart-card card">
+          <div class="chart-header">
+            <h3 class="chart-title">Resource Utilization &amp; Telemetry Series</h3>
+            <div class="chart-legend" id="chart-legend">
+              <span class="legend-item"><span class="legend-box" style="background:#3b82f6;"></span> CPU (%)</span>
+              <span class="legend-item"><span class="legend-box" style="background:#10b981;"></span> Memory (%)</span>
+              <span class="legend-item"><span class="legend-box" style="background:#f59e0b;"></span> Disk I/O (B)</span>
+              <span class="legend-item"><span class="legend-box" style="background:#8b5cf6;"></span> Network (B)</span>
+              <span class="legend-item"><span class="legend-marker" aria-hidden="true">&#9670;</span> Alert Marker</span>
+            </div>
+          </div>
+          <div class="chart-canvas-container" id="canvas-container-2d">
+            <canvas id="metrics-canvas-2d" width="900" height="320" aria-label="Telemetry 2D Line Chart" role="img"></canvas>
+            <div class="chart-tooltip hidden" id="chart-tooltip" role="tooltip"></div>
+          </div>
+        </div>
+
+        <!-- Optional 3D Projected Series Ribbon View -->
+        <div class="chart-card card hidden" id="chart-card-3d">
+          <div class="chart-header">
+            <h3 class="chart-title">Projected Series Ribbon (3D Canvas View)</h3>
+            <span class="reduced-motion-notice hidden" id="motion-notice">Animations disabled under prefers-reduced-motion</span>
+          </div>
+          <div class="chart-canvas-container" id="canvas-container-3d">
+            <canvas id="metrics-canvas-3d" width="900" height="260" aria-label="Projected 3D Series Ribbon" role="img"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: Settings -->
+      <section class="page-section hidden" id="page-settings" aria-labelledby="nav-settings">
+        <div class="settings-grid">
+          <div class="card settings-card">
+            <h3 class="settings-title">Collection &amp; Server Configuration</h3>
+            <div class="settings-row">
+              <span class="settings-label">Consent State:</span>
+              <span class="settings-val" id="setting-consent">check LIVE_RUNBOOK.md</span>
+            </div>
+            <div class="settings-row">
+              <span class="settings-label">Sample Interval:</span>
+              <span class="settings-val" id="setting-interval">15.0 s (standard)</span>
+            </div>
+            <div class="settings-row">
+              <span class="settings-label">Retention Policy:</span>
+              <span class="settings-val" id="setting-retention">14 days</span>
+            </div>
+            <div class="settings-row">
+              <span class="settings-label">Operating Mode:</span>
+              <span class="settings-val" id="setting-mode">Read-Only UI (No server-side modification endpoints)</span>
+            </div>
+          </div>
+
+          <div class="card settings-card">
+            <h3 class="settings-title">Privacy Statement</h3>
+            <p class="privacy-text">
+              The telemetry agent collects process <strong>NAMES</strong>, categories, resource counters, and aggregate socket connection states only.
+            </p>
+            <ul class="privacy-bullet-list">
+              <li><strong>NO</strong> command line arguments or flags.</li>
+              <li><strong>NO</strong> file system paths or document titles.</li>
+              <li><strong>NO</strong> window titles or browser history.</li>
+              <li><strong>NO</strong> keystrokes, clipboard content, or screen captures.</li>
+              <li><strong>NO</strong> network packet payloads.</li>
+            </ul>
+          </div>
+
+          <div class="card settings-card full-width">
+            <h3 class="settings-title">Revoke Consent Procedure</h3>
+            <p class="settings-instructions">
+              To immediately revoke consent and disable live telemetry collection on any client workstation, run the following steps as documented in <code>LIVE_RUNBOOK.md</code>:
+            </p>
+            <ol class="steps-list">
+              <li>
+                <strong>Delete the consent token:</strong>
+                <pre class="code-box">rm &lt;agent_dir&gt;/consent.json</pre>
+              </li>
+              <li>
+                <strong>Confirm collection refusal:</strong>
+                <pre class="code-box">python -m telemetry.context_runner --agent-dir &lt;agent_dir&gt;</pre>
+                The runner will print the privacy notice and immediately exit with code <code>2</code>.
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/charts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

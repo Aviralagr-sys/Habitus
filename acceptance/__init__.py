@@ -1,0 +1,3 @@
+"""
+acceptance package initialization.
+"""

@@ -1,0 +1,161 @@
+# process_catalog.yaml — V5 Process Catalog & Classification Rules
+version: 1
+
+categories:
+  browser:
+    description: "Web browsers"
+    processes:
+      - name: "chrome.exe"
+        allowed_paths: ['C:\Program Files\Google\Chrome\Application\chrome.exe', 'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe']
+        exe_class: "program_files"
+      - name: "msedge.exe"
+        allowed_paths: ['C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', 'C:\Program Files\Microsoft\Edge\Application\msedge.exe']
+        exe_class: "program_files"
+      - name: "firefox.exe"
+        allowed_paths: ['C:\Program Files\Mozilla Firefox\firefox.exe', 'C:\Program Files (x86)\Mozilla Firefox\firefox.exe']
+        exe_class: "program_files"
+      - name: "brave.exe"
+        allowed_paths: ['C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe']
+        exe_class: "program_files"
+
+  media:
+    description: "Media players, communication & streaming"
+    processes:
+      - name: "spotify.exe"
+        allowed_paths: ['*\AppData\Roaming\Spotify\Spotify.exe']
+        exe_class: "user_profile"
+      - name: "vlc.exe"
+        allowed_paths: ['C:\Program Files\VideoLAN\VLC\vlc.exe']
+        exe_class: "program_files"
+      - name: "zoom.exe"
+        allowed_paths: ['*\AppData\Roaming\Zoom\bin\Zoom.exe', 'C:\Program Files\Zoom\bin\Zoom.exe']
+        exe_class: "program_files"
+      - name: "teams.exe"
+        allowed_paths: ['*\AppData\Local\Microsoft\Teams\current\Teams.exe', 'C:\Program Files\WindowsApps\MSTeams_*']
+        exe_class: "program_files"
+      - name: "slack.exe"
+        allowed_paths: ['*\AppData\Local\slack\app-*\slack.exe']
+        exe_class: "user_profile"
+      - name: "discord.exe"
+        allowed_paths: ['*\AppData\Local\Discord\app-*\Discord.exe']
+        exe_class: "user_profile"
+
+  developer_tools:
+    description: "Developer tools and IDEs"
+    processes:
+      - name: "code.exe"
+        allowed_paths: ['*\AppData\Local\Programs\Microsoft VS Code\Code.exe', 'C:\Program Files\Microsoft VS Code\Code.exe']
+        exe_class: "program_files"
+      - name: "devenv.exe"
+        allowed_paths: ['C:\Program Files\Microsoft Visual Studio\*\devenv.exe']
+        exe_class: "program_files"
+      - name: "git.exe"
+        allowed_paths: ['C:\Program Files\Git\bin\git.exe', 'C:\Program Files\Git\cmd\git.exe']
+        exe_class: "program_files"
+      - name: "idea64.exe"
+        allowed_paths: ['C:\Program Files\JetBrains\*\bin\idea64.exe']
+        exe_class: "program_files"
+      - name: "node.exe"
+        allowed_paths: ['C:\Program Files\nodejs\node.exe']
+        exe_class: "program_files"
+
+  os_maintenance:
+    description: "OS maintenance, updates, and antivirus scanning"
+    processes:
+      - name: "MsMpEng.exe"
+        allowed_paths: ['C:\ProgramData\Microsoft\Windows Defender\Platform\*\MsMpEng.exe', 'C:\Program Files\Windows Defender\MsMpEng.exe']
+        exe_class: "system"
+      - name: "MpCmdRun.exe"
+        allowed_paths: ['C:\ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe', 'C:\Program Files\Windows Defender\MpCmdRun.exe']
+        exe_class: "system"
+      - name: "TiWorker.exe"
+        allowed_paths: ['C:\Windows\WinSxS\*\TiWorker.exe', 'C:\Windows\System32\TiWorker.exe']
+        exe_class: "system"
+      - name: "TrustedInstaller.exe"
+        allowed_paths: ['C:\Windows\servicing\TrustedInstaller.exe']
+        exe_class: "system"
+      - name: "SearchHost.exe"
+        allowed_paths: ['C:\Windows\SystemApps\Microsoft.Windows.Search_*\SearchHost.exe']
+        exe_class: "system"
+      - name: "SearchIndexer.exe"
+        allowed_paths: ['C:\Windows\System32\SearchIndexer.exe']
+        exe_class: "system"
+
+known_os_processes:
+  - name: "svchost.exe"
+    allowed_paths: ['C:\Windows\System32\svchost.exe']
+    exe_class: "system"
+  - name: "csrss.exe"
+    allowed_paths: ['C:\Windows\System32\csrss.exe']
+    exe_class: "system"
+  - name: "lsass.exe"
+    allowed_paths: ['C:\Windows\System32\lsass.exe']
+    exe_class: "system"
+  - name: "services.exe"
+    allowed_paths: ['C:\Windows\System32\services.exe']
+    exe_class: "system"
+  - name: "smss.exe"
+    allowed_paths: ['C:\Windows\System32\smss.exe']
+    exe_class: "system"
+  - name: "wininit.exe"
+    allowed_paths: ['C:\Windows\System32\wininit.exe']
+    exe_class: "system"
+  - name: "explorer.exe"
+    allowed_paths: ['C:\Windows\explorer.exe']
+    exe_class: "system"
+  - name: "spoolsv.exe"
+    allowed_paths: ['C:\Windows\System32\spoolsv.exe']
+    exe_class: "system"
+  - name: "taskhostw.exe"
+    allowed_paths: ['C:\Windows\System32\taskhostw.exe']
+    exe_class: "system"
+  - name: "conhost.exe"
+    allowed_paths: ['C:\Windows\System32\conhost.exe']
+    exe_class: "system"
+  - name: "TiWorker.exe"
+    allowed_paths: ['C:\Windows\WinSxS\*\TiWorker.exe', 'C:\Windows\System32\TiWorker.exe']
+    exe_class: "system"
+  - name: "MsMpEng.exe"
+    allowed_paths: ['C:\ProgramData\Microsoft\Windows Defender\Platform\*\MsMpEng.exe', 'C:\Program Files\Windows Defender\MsMpEng.exe']
+    exe_class: "system"
+  - name: "SearchIndexer.exe"
+    allowed_paths: ['C:\Windows\System32\SearchIndexer.exe']
+    exe_class: "system"
+  - name: "TrustedInstaller.exe"
+    allowed_paths: ['C:\Windows\servicing\TrustedInstaller.exe']
+    exe_class: "system"
+  - name: "SearchHost.exe"
+    allowed_paths: ['C:\Windows\SystemApps\Microsoft.Windows.Search_*\SearchHost.exe']
+    exe_class: "system"
+  - name: "MpCmdRun.exe"
+    allowed_paths: ['C:\ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe', 'C:\Program Files\Windows Defender\MpCmdRun.exe']
+    exe_class: "system"
+
+never_explain_app:
+  - "powershell.exe"
+  - "pwsh.exe"
+  - "cmd.exe"
+  - "cscript.exe"
+  - "wscript.exe"
+  - "mshta.exe"
+  - "rundll32.exe"
+  - "regsvr32.exe"
+  - "certutil.exe"
+  - "bitsadmin.exe"
+  - "bash.exe"
+  - "wsl.exe"
+  - "python.exe"
+  - "pythonw.exe"
+  - "node.exe"
+
+# N2: python.exe is removed from self_processes. Agent/server identified strictly by PID + create_time.
+self_processes: []
+
+suspicious_ports:
+  - 4444
+  - 1337
+  - 31337
+  - 6667
+  - 8888
+  - 9001
+  - 9999

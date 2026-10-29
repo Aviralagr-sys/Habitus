@@ -1,0 +1,47 @@
+# security_catalog.yaml: the fixed, open rules behind the Security page.
+# The laptop-side collector uses `chains` to decide which parent->child pairs to report at all;
+# the server uses the same file to rate them. Edit here; nothing is hidden in code.
+
+# A program started by a document, a reader or a browser that is really a command shell: the classic
+# first step of a malicious attachment or download. Only names are compared; command lines are never read.
+chains:
+  - id: office_shell
+    label: An Office program started a command shell
+    severity: high
+    parents: [winword.exe, excel.exe, powerpnt.exe, outlook.exe, onenote.exe, msaccess.exe, mspub.exe, visio.exe]
+    children: [powershell.exe, pwsh.exe, cmd.exe, wscript.exe, cscript.exe, mshta.exe, rundll32.exe, regsvr32.exe, certutil.exe, bitsadmin.exe, msbuild.exe, installutil.exe]
+  - id: reader_shell
+    label: A PDF reader started a command shell
+    severity: high
+    parents: [acrord32.exe, acrobat.exe, foxitreader.exe, foxitpdfreader.exe, sumatrapdf.exe]
+    children: [powershell.exe, pwsh.exe, cmd.exe, wscript.exe, cscript.exe, mshta.exe, rundll32.exe, regsvr32.exe, certutil.exe]
+  - id: browser_shell
+    label: A web browser started a command shell
+    severity: medium
+    parents: [chrome.exe, msedge.exe, firefox.exe, brave.exe, opera.exe, iexplore.exe]
+    # No cmd.exe: browsers launch it routinely for extension helpers (native messaging) and updaters.
+    children: [powershell.exe, pwsh.exe, wscript.exe, cscript.exe, mshta.exe]
+  - id: script_host_shell
+    label: A script host started a command shell
+    severity: medium
+    parents: [wscript.exe, cscript.exe, mshta.exe]
+    children: [powershell.exe, pwsh.exe, cmd.exe]
+
+# File types that run code. In a Startup folder these are a stronger warning than a normal program.
+script_extensions: [.bat, .cmd, .vbs, .vbe, .js, .jse, .wsf, .hta, .ps1]
+
+# Beaconing: a program that opens a new connection to the same outside server again and again at an
+# almost fixed interval. Many malware families "phone home" this way; ordinary apps rarely do.
+# Only programs that are unsigned or run from Temp/Downloads are ever considered.
+beacon:
+  min_connections: 6        # at least this many separate connections in the window
+  window_s: 3600
+  min_interval_s: 20        # the collector looks every 5 s, so faster rhythms can't be measured
+  max_interval_s: 1800
+  max_jitter: 0.2           # standard deviation / mean of the gaps; 0 = metronome
+
+# Failed Windows sign-ins in the last 15 minutes (needs administrator rights to read).
+failed_logons: {medium: 10, high: 50}
+
+# Signature update age (days) before the Defender check warns.
+defender_stale_days: {low: 7, medium: 14}

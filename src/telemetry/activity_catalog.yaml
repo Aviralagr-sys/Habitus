@@ -1,0 +1,117 @@
+# activity_catalog.yaml: maps program FILE NAMES to what the user is doing with them.
+# Matching is by executable name only (lower-cased); window titles, URLs and command lines are never read.
+# Add your own programs under `apps`; `names` are exact file names, `patterns` are fnmatch globs.
+version: 1
+
+# user=True  : something the person chose to run (explains a spike as normal use)
+# weak=True  : running in the background is weak evidence of activity (launchers, chat clients)
+# cause      : how a spike caused mostly by this kind is reported (user | os | app)
+kinds:
+  gaming:     {label: "Gaming",                    user: true,  cause: user}
+  launcher:   {label: "Game launcher",             user: true,  cause: user, weak: true}
+  video_call: {label: "Video call",                user: true,  cause: user}
+  media:      {label: "Video or music playback",   user: true,  cause: user}
+  browser:    {label: "Web browsing",              user: true,  cause: user}
+  coding:     {label: "Coding",                    user: true,  cause: user}
+  creative:   {label: "Creative work",             user: true,  cause: user}
+  office:     {label: "Office work",               user: true,  cause: user}
+  chat:       {label: "Chat",                      user: true,  cause: user, weak: true}
+  vm:         {label: "Virtual machines / Docker", user: true,  cause: user}
+  system:     {label: "Windows housekeeping",      user: false, cause: os}
+  security:   {label: "Security scan",             user: false, cause: os}
+  sync:       {label: "Cloud sync",                user: false, cause: app}
+  interpreter: {label: "Scripts and shells",       user: false, cause: unknown}
+  unknown:    {label: "Unrecognised programs",     user: false, cause: unknown}
+
+apps:
+  # ---- games -------------------------------------------------------------
+  - {id: unreal_game, label: "Unreal Engine game", kind: gaming, patterns: ["*-win64-shipping.exe", "*-win32-shipping.exe", "*-wingdk-shipping.exe"]}
+  - {id: valorant,    label: "Valorant",           kind: gaming, names: [valorant.exe]}
+  - {id: cs2,         label: "Counter-Strike",     kind: gaming, names: [cs2.exe, csgo.exe]}
+  - {id: dota2,       label: "Dota 2",             kind: gaming, names: [dota2.exe]}
+  - {id: league,      label: "League of Legends",  kind: gaming, names: [leagueoflegends.exe, "league of legends.exe", leagueclient.exe]}
+  - {id: roblox,      label: "Roblox",             kind: gaming, names: [robloxplayerbeta.exe, robloxplayer.exe, windows10universal.exe]}
+  - {id: minecraft,   label: "Minecraft",          kind: gaming, names: [minecraft.windows.exe, minecraftlauncher.exe]}
+  - {id: gta,         label: "Grand Theft Auto",   kind: gaming, names: [gta5.exe, gtav.exe, gtavlauncher.exe, rdr2.exe]}
+  - {id: apex,        label: "Apex Legends",       kind: gaming, names: [r5apex.exe, r5apex_dx12.exe]}
+  - {id: overwatch,   label: "Overwatch",          kind: gaming, names: [overwatch.exe]}
+  - {id: pubg,        label: "PUBG",               kind: gaming, names: [tslgame.exe]}
+  - {id: genshin,     label: "Genshin Impact",     kind: gaming, names: [genshinimpact.exe, yuanshen.exe]}
+  - {id: elden,       label: "Elden Ring",         kind: gaming, names: [eldenring.exe]}
+  - {id: witcher,     label: "The Witcher / Cyberpunk", kind: gaming, names: [witcher3.exe, cyberpunk2077.exe]}
+  - {id: rocketleague, label: "Rocket League",     kind: gaming, names: [rocketleague.exe]}
+  - {id: fifa,        label: "EA Sports FC",       kind: gaming, patterns: ["fc2?.exe", "fifa*.exe"]}
+  - {id: cod,         label: "Call of Duty",       kind: gaming, names: [cod.exe, modernwarfare.exe, blackopscoldwar.exe]}
+  - {id: wow,         label: "World of Warcraft",  kind: gaming, names: [wow.exe, wowclassic.exe]}
+  - {id: bg3,         label: "Baldur's Gate 3",    kind: gaming, names: [bg3.exe, bg3_dx11.exe]}
+  - {id: warframe,    label: "Warframe",           kind: gaming, names: [warframe.x64.exe]}
+  - {id: poe,         label: "Path of Exile",      kind: gaming, names: [pathofexile.exe, pathofexile_x64.exe, pathofexilesteam.exe]}
+  - {id: fortnite,    label: "Fortnite",           kind: gaming, names: [fortniteclient-win64-shipping.exe]}
+  - {id: androidgame, label: "Android emulator",   kind: gaming, names: [hd-player.exe, bluestacks.exe, dnplayer.exe, ldplayer.exe, memu.exe, nox.exe]}
+  - {id: steam,       label: "Steam",              kind: launcher, names: [steam.exe, steamwebhelper.exe, steamservice.exe]}
+  - {id: epic,        label: "Epic Games Launcher", kind: launcher, names: [epicgameslauncher.exe, epicwebhelper.exe]}
+  - {id: battlenet,   label: "Battle.net",         kind: launcher, names: [battle.net.exe]}
+  - {id: riot,        label: "Riot Client",        kind: launcher, names: [riotclientservices.exe, riotclientux.exe, riotclientuxrender.exe]}
+  - {id: gamelaunch,  label: "Game launcher",      kind: launcher, names: [eadesktop.exe, origin.exe, upc.exe, ubisoftconnect.exe, galaxyclient.exe, xboxpcapp.exe, gamingservices.exe]}
+
+  # ---- calls and media ---------------------------------------------------
+  - {id: zoom,        label: "Zoom",               kind: video_call, names: [zoom.exe, cpthost.exe]}
+  - {id: teams,       label: "Microsoft Teams",    kind: video_call, names: [ms-teams.exe, teams.exe, msteams.exe]}
+  - {id: webex,       label: "Webex",              kind: video_call, names: [webex.exe, atmgr.exe, ciscocollabhost.exe]}
+  - {id: skype,       label: "Skype",              kind: video_call, names: [skype.exe, skypeapp.exe]}
+  - {id: vlc,         label: "VLC",                kind: media, names: [vlc.exe]}
+  - {id: mpv,         label: "Video player",       kind: media, names: [mpv.exe, potplayermini64.exe, potplayermini.exe, mpc-hc64.exe, mpc-hc.exe, kmplayer.exe, wmplayer.exe, video.ui.exe]}
+  - {id: spotify,     label: "Spotify",            kind: media, names: [spotify.exe]}
+  - {id: music,       label: "Music player",       kind: media, names: [itunes.exe, music.ui.exe, musicbee.exe]}
+
+  # ---- browsers ----------------------------------------------------------
+  - {id: chrome,      label: "Chrome",             kind: browser, names: [chrome.exe]}
+  - {id: edge,        label: "Edge",               kind: browser, names: [msedge.exe]}
+  - {id: firefox,     label: "Firefox",            kind: browser, names: [firefox.exe]}
+  - {id: brave,       label: "Brave",              kind: browser, names: [brave.exe]}
+  - {id: otherbrowser, label: "Browser",           kind: browser, names: [opera.exe, vivaldi.exe, arc.exe, thorium.exe, zen.exe]}
+
+  # ---- coding ------------------------------------------------------------
+  - {id: vscode,      label: "VS Code",            kind: coding, names: [code.exe]}
+  - {id: antigravity, label: "Antigravity",        kind: coding, names: [antigravity.exe, "antigravity ide.exe"]}
+  - {id: cursor,      label: "Cursor / Windsurf",  kind: coding, names: [cursor.exe, windsurf.exe]}
+  - {id: jetbrains,   label: "JetBrains IDE",      kind: coding, names: [idea64.exe, pycharm64.exe, webstorm64.exe, clion64.exe, goland64.exe, rider64.exe, rubymine64.exe, phpstorm64.exe, datagrip64.exe, studio64.exe, fsnotifier.exe]}
+  - {id: visualstudio, label: "Visual Studio",     kind: coding, names: [devenv.exe, servicehub.host.dotnet.x64.exe, msbuild.exe, vbcscompiler.exe]}
+  - {id: editor,      label: "Code editor",        kind: coding, names: [sublime_text.exe, notepad++.exe, atom.exe, eclipse.exe, zed.exe]}
+  - {id: langserver,  label: "Language server",    kind: coding, names: [language_server_windows_x64.exe, gopls.exe, rust-analyzer.exe, clangd.exe, tsserver.exe, pylance.exe]}
+  - {id: git,         label: "Git",                kind: coding, names: [git.exe, git-remote-https.exe]}
+  - {id: compiler,    label: "Compiler / build tool", kind: coding, names: [cl.exe, link.exe, rustc.exe, cargo.exe, go.exe, gradle.exe, mvn.exe, cmake.exe, ninja.exe, gcc.exe, g++.exe, javac.exe, dotnet.exe]}
+
+  # ---- creative ----------------------------------------------------------
+  - {id: adobe,       label: "Adobe app",          kind: creative, patterns: ["photoshop.exe", "illustrator.exe", "adobe premiere pro.exe", "afterfx.exe", "lightroom.exe", "indesign.exe", "adobe media encoder.exe"]}
+  - {id: blender,     label: "Blender",            kind: creative, names: [blender.exe]}
+  - {id: resolve,     label: "DaVinci Resolve",    kind: creative, names: [resolve.exe]}
+  - {id: obs,         label: "OBS (recording / streaming)", kind: creative, names: [obs64.exe, obs32.exe]}
+  - {id: encoder,     label: "Video encoder",      kind: creative, names: [ffmpeg.exe, handbrake.exe, handbrakecli.exe]}
+  - {id: gameengine,  label: "Game engine editor", kind: creative, names: [unity.exe, unrealeditor.exe, godot.exe]}
+  - {id: design,      label: "Design tool",        kind: creative, names: [figma.exe, audacity.exe, fl64.exe]}
+
+  # ---- office and chat ---------------------------------------------------
+  - {id: office,      label: "Microsoft Office",   kind: office, names: [winword.exe, excel.exe, powerpnt.exe, onenote.exe, outlook.exe, olk.exe, msaccess.exe, mspub.exe]}
+  - {id: docs,        label: "Notes / documents",  kind: office, names: [notion.exe, obsidian.exe, acrobat.exe, acrord32.exe, soffice.exe, soffice.bin]}
+  - {id: discord,     label: "Discord",            kind: chat, names: [discord.exe]}
+  - {id: slack,       label: "Slack",              kind: chat, names: [slack.exe]}
+  - {id: messenger,   label: "Messaging app",      kind: chat, names: [whatsapp.exe, telegram.exe, signal.exe]}
+  - {id: aichat,      label: "AI assistant",       kind: chat, names: [claude.exe, chatgpt.exe, copilot.exe]}
+
+  # ---- virtual machines --------------------------------------------------
+  - {id: wsl,         label: "WSL / Docker engine", kind: vm, names: [vmmem.exe, vmmemwsl.exe, vmmem, vmmemwsl, wslhost.exe, wslservice.exe, "com.docker.backend.exe", "com.docker.build.exe"]}
+  - {id: docker,      label: "Docker Desktop",     kind: vm, names: ["docker desktop.exe", dockerd.exe, docker.exe]}
+  - {id: hypervisor,  label: "Virtual machine",    kind: vm, names: [vmware-vmx.exe, vmware.exe, virtualboxvm.exe, vboxheadless.exe, vboxsvc.exe, qemu-system-x86_64.exe, vmwp.exe, emulator.exe]}
+
+  # ---- Windows housekeeping, security, sync ------------------------------
+  - {id: defender,    label: "Windows Defender",   kind: security, names: [msmpeng.exe, mpcmdrun.exe, mpdefendercoreservice.exe, smartscreen.exe, securityhealthservice.exe]}
+  - {id: otherav,     label: "Antivirus",          kind: security, names: [avastsvc.exe, avgsvc.exe, mbamservice.exe, mcshield.exe, bdservicehost.exe, ekrn.exe, nortonsecurity.exe]}
+  - {id: winupdate,   label: "Windows Update",     kind: system, names: [tiworker.exe, trustedinstaller.exe, musnotification.exe, usocoreworker.exe, sihclient.exe, wuauclt.exe, dism.exe, dismhost.exe, compattelrunner.exe]}
+  - {id: search,      label: "Windows Search",     kind: system, names: [searchindexer.exe, searchhost.exe, searchprotocolhost.exe, searchfilterhost.exe]}
+  - {id: winshell,    label: "Windows shell",      kind: system, names: [explorer.exe, dwm.exe, svchost.exe, system, registry, "memory compression", wmiprvse.exe, runtimebroker.exe, backgroundtaskhost.exe, shellexperiencehost.exe, startmenuexperiencehost.exe, textinputhost.exe, ctfmon.exe, fontdrvhost.exe, csrss.exe, lsass.exe, services.exe, smss.exe, wininit.exe, winlogon.exe, spoolsv.exe, taskhostw.exe, conhost.exe, audiodg.exe, sihost.exe, widgets.exe, widgetservice.exe]}
+  - {id: onedrive,    label: "OneDrive",           kind: sync, names: [onedrive.exe, filecoauth.exe]}
+  - {id: cloudsync,   label: "Cloud sync",         kind: sync, names: [dropbox.exe, googledrivefs.exe, googledrive.exe, icloudservices.exe, megasync.exe, syncthing.exe]}
+
+  # ---- never an explanation on their own (an attacker's favourite hiding places) ----
+  - {id: scripts,     label: "Scripts and shells", kind: interpreter, names: [python.exe, pythonw.exe, py.exe, node.exe, powershell.exe, pwsh.exe, cmd.exe, wscript.exe, cscript.exe, mshta.exe, rundll32.exe, regsvr32.exe, certutil.exe, bitsadmin.exe, bash.exe, wsl.exe, java.exe, javaw.exe, ruby.exe, perl.exe, php.exe]}

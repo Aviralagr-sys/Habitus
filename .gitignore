@@ -1,0 +1,37 @@
+server_data/
+data/
+*.db
+*.db-wal
+*.db-shm
+api_key*
+.env
+.env.*
+!.env.example
+!deploy/.env.example
+node_modules/
+venv/
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+dist/
+loop_state/
+
+# local backups and scratch output from deploys
+backups/
+scratch/
+
+# local review/loop evidence, not part of the product
+/evidence/
+/evidence*.zip
+/evidence_*.txt
+/mutation_logs/
+/phase*.patch
+/*_utf8.patch
+/log_stat*.txt
+/status*.txt
+/red_check.txt
+/red_to_green.txt
+/reflog.txt
+/bddfad5.txt
+/scratch/

@@ -1,0 +1,17 @@
+# Alternative backend host: fly launch --copy-config --no-deploy; fly volumes create chronos_data --size 3; fly deploy
+app = "chronosops-api"
+primary_region = "sin"
+[build]
+  dockerfile = "deploy/Dockerfile"
+[mounts]
+  source = "chronos_data"
+  destination = "/data"
+[http_service]
+  internal_port = 8765
+  force_https = true
+  auto_stop_machines = "off"
+  min_machines_running = 1
+[[http_service.checks]]
+  path = "/api/health"
+  interval = "30s"
+  timeout = "5s"
