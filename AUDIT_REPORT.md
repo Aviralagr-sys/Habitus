@@ -155,7 +155,7 @@ Smallest useful set: P0 + CI + one real deployment run. No new services needed n
 
 **Fixed and verified**
 - F-01 separate rate bucket for device uploads: regression test added, passes. F-04 daily per-user backups: test added, passes. Full suite on the laptop: 784 passed + 3 errors in `acceptance_v2` on a 27-minute run when the laptop dropped off; the same 3 tests passed alone in 85 s.
-- CI template added at `ci/github-ci.yml` (copy to `.github/workflows/ci.yml`).
+- CI workflow at `ci/github-ci.yml`, installed on 2026-10-30 as `.github/workflows/ci.yml` in the private GitHub repository `Aviralagr-sys/Habitus` (hosted run #11 green: Linux tests, Windows full suite, frontend, secret scan, Docker build).
 
 **Browser E2E (new, `tests/e2e_browser.py`, Playwright, headless Chromium against the built frontend)**: 14 checks pass, no console errors: wrong-password message; signup button disabled until the notice is accepted; 10 recovery codes shown and Continue locked until confirmed; device key created and unable to read; session survives reload; sign out; sign in; recovery-code password reset; a used code is rejected; admin panel visible for the admin key; no horizontal scroll at 390 px width. Not covered: the email-reset screens (needs SMTP), the invite-creation click path, other dashboard views.
 
@@ -193,7 +193,7 @@ New findings:
 | Backend | 4 | device-name echo; `except: pass` count | echo fixed; the 43 handlers were reviewed: nearly all are parsing or sensor-probe fallbacks (collectors 20, server.py 10 date/JSON parses, pipeline 3); none swallows a data write | 4 |
 | Database | 3 | user databases only backed up on request; unbounded manual backups | daily backup per user (3 kept), manual backups pruned to 10, 3 per minute limit; measured 1M rows: reads under 100 ms | 3.5 (SQLite ceiling documented below, not removed) |
 | Security | 4 | device-name echo; open backup endpoint | both closed with regression tests; live attack probe 35/35 | 4 |
-| Testing | 4 | no CI, no browser test, no scale test | browser test and 1M-row load test done; CI template ready (needs copying to `.github/workflows`) | 4.5 once the CI file is in place; 791 tests pass |
+| Testing | 4 | no CI, no browser test, no scale test | browser test and 1M-row load test done; CI workflow installed on GitHub, hosted run green | 4.5 now that the CI file is in place and a hosted run is green; 791 tests pass |
 | Performance | 3 | shared rate bucket; full-table scans | separate bucket (test), Amendment 10 (devices 0.28 s to 0.12 s, settings 0.8 s to 0.03 s repeat, export capped) | 4 |
 | Reliability | 3 | no alert when a service dies; no user-DB backups | watchdog sends one desktop alert after 3 failed restarts in a row (test); user backups | 3.5 (no alert if the whole computer is off) |
 | Observability | 2 | logs and a monitor status page only | gateway counts requests by status class, 429s and 5xx; admin-only `GET /api/admin/status` shows users, open invites, disk, last backup, last 5xx; unhandled errors are logged with path | 3 |
@@ -206,7 +206,7 @@ New findings:
 |---|---|
 | F-01 shared rate bucket | Fixed, test |
 | F-02 SQLite ceiling | Measured: 1M rows (58 days of 3 devices at 15 s, 238 MB) reads in under 100 ms for the dashboard calls; seeding 37,000 samples/s. Not tested above 1M. Move off SQLite only when a real install passes about 10M rows or needs several writers |
-| F-03 no CI | Template written (`ci/github-ci.yml`); copy it to `.github/workflows/ci.yml` because the tool cannot write to `.github` |
+| F-03 no CI | Workflow written (`ci/github-ci.yml`) and installed on GitHub on 2026-10-30 (hosted run #11 green) |
 | F-04 user DB backups | Fixed, test |
 | F-05 device name echo | Fixed, test (404 for another user's device) |
 | F-06 settings path and open backups | Path is a fixed text string, not the real path: no leak, closed as informational. Backups throttled and pruned, test |
@@ -265,7 +265,7 @@ Scope: the 12-phase security brief (reliability, ransomware indicators, Windows 
 `tools/secret_scan.py` over 224 commits: 3 hits to review, all `X-API-Key` header values in three `preview-*.html` files at commit `aa426a0` (since deleted from the tree). The committed value is **not** the current `server_data/api_key.txt`. The repository has no remote, so nothing was published. Before any push: rotate any server that still accepts that key (`tools/rotate_keys.py`) and decide whether to rewrite history; Habitus did not rewrite it.
 
 ### Docker / Vercel review
-Container: non-root, healthcheck, persistent volume, no docs routes, headers present. Vercel: relative `/api` rewrites to the backend, headers added. CI workflow is in `ci/github-ci.yml` and must be copied to `.github/workflows/ci.yml` by the owner.
+Container: non-root, healthcheck, persistent volume, no docs routes, headers present. Vercel: relative `/api` rewrites to the backend, headers added. CI workflow is in `ci/github-ci.yml` and is installed on GitHub as `.github/workflows/ci.yml`.
 
 ### Partial, unsupported or not verified (read before relying on this)
 - Not verified: administrator-elevated behaviour (Security log, Firewall log, BitLocker, TPM, 4624 RDP events); any real malware; a real public host with TLS and SMTP; the Vercel site against a live backend; the privacy notice has not had legal review.
@@ -279,4 +279,4 @@ Full detail, the release-blocker register and the verdict are in `docs/PREDEPLOY
 - Fixed with regression tests: any signed-in user could make the server open an arbitrary file (`labels_file`); three history routes accepted `limit=-1`; a `%0a` in a URL forged a log line; the proxy-trust default broke cookies and lockouts behind Caddy (and `*` would have let a client pick its own address); the deploy template `deploy/.env.example` did not exist; protected program names could be dodged by spelling; the privacy notice omitted the response actions, sealed evidence and retention periods (now v3); the secret scanner printed 4 characters of a finding (now a fingerprint only).
 - Not changed: the 17 protected files. Three defects live inside them (`labels_file`, unbounded `limit`, an `innerHTML` fallback page) and are guarded in the gateway; fixing them at source needs an `AMENDMENTS.md` entry.
 - Old key in history: not current, not found on this machine, nothing pushed; rotation plan written, no history rewrite.
-- CI: hardened workflow in `ci/github-ci.yml`; locally validated only, never run on GitHub.
+- CI: hardened workflow in `ci/github-ci.yml`; installed on 2026-10-30 as `.github/workflows/ci.yml` in the private GitHub repository `Aviralagr-sys/Habitus` (hosted run #11 green: Linux tests, Windows full suite, frontend, secret scan, Docker build).
