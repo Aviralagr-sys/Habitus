@@ -1,6 +1,6 @@
 # Habitus CI (hardened: read-only token, pinned actions, timeouts, no secrets, no deploy, no push). Install: copy this file to .github/workflows/ci.yml.
 # The checks run here are the same commands documented in docs/PREDEPLOY_HARDENING.md ("Reproduce the checks").
-# Nothing in this file has run on GitHub yet: it was validated locally only (YAML parse + the same commands on Linux and Windows).
+# nbformat is installed on top of the dev extras because two notebook tests import it and pyproject.toml (a protected file) does not list it.
 name: ci
 
 on:
@@ -29,7 +29,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pyproject.toml
-      - run: pip install -e ".[all,dev]"
+      - run: pip install -e ".[all,dev]" nbformat
       - name: protected files still match the manifest
         run: python tools/verify_triage_freeze.py HEAD
       - name: tests (portable subset)
@@ -54,7 +54,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: pip install -e ".[all,dev]"
+      - run: pip install -e ".[all,dev]" nbformat
       - run: npm ci
         working-directory: frontend
       - name: full suite
