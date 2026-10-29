@@ -69,7 +69,7 @@ If the repository will be published, the cheaper and safer route is to publish a
 
 ## 3. CI
 
-`ci/github-ci.yml` is the reviewed workflow. **Install it with one copy**: `copy ci\github-ci.yml .github\workflows\ci.yml` (the assistant's tools refuse to write into `.github`, so this step is yours). `.github/workflows/` did not exist, so nothing was overwritten. `tests/test_predeploy_hardening.py` fails if the installed copy ever differs from the template.
+`ci/github-ci.yml` is the reviewed workflow. It is installed on 2026-10-30 as `.github/workflows/ci.yml` in the private GitHub repository `Aviralagr-sys/Habitus` (hosted run #11 green: Linux tests, Windows full suite, frontend, secret scan, Docker build). The assistant's tools refuse to write into `.github`, so the copy was made in GitHub's web editor; this checkout has no `.github` folder. The first hosted runs found four gaps that a laptop never shows: `nbformat` and `scikit-learn` are imported by tests but not listed in `pyproject.toml` (a protected file, so the workflow installs them), one Windows-only profiling test is skipped on Linux (it still runs on Windows), a fresh Windows runner has no `\tmp` folder (the workflow creates it), and two acceptance tests still checked the pre-rewrite wording (`IST`, `low_confidence`) instead of the state codes and the time-zone note the page now uses. `tests/test_predeploy_hardening.py` fails if the installed copy ever differs from the template.
 
 | Property | Value |
 |---|---|
@@ -126,7 +126,7 @@ Severity: P0 critical, P1 high, P2 meaningful but not blocking, P3 improvement. 
 | R-03 | P1 | deploy + gateway | **Verified (simulated proxy).** Behind Caddy: cookie without `Secure`/`__Host-`; one address for all visitors, so 31 failed sign-ins lock everyone out | compose trusts the private Docker ranges; warning at start-up; `*` rejected by a test | 5 tests in `test_predeploy_hardening.py` | **Fixed for the compose topology.** Open for Vercel-in-front and for real Caddy behaviour: see C-3 |
 | R-04 | P1 | repository history | **Verified.** Old key `2d289a299c` in three deleted files at `aa426a0`. Not current, not found anywhere on this machine, no remote | rotation plan in 2.3 and 2.4; no rewrite (2.5) | `tools/key_exposure_check.py`, `tests/test_key_exposure_check.py` | **Open, owner decision before any push** (C-1) |
 | R-05 | P2 | privacy notice | **Verified.** v2 did not tell users about the optional response actions, sealed evidence or retention periods | notice v3, re-consent required | extended notice test | **Fixed** |
-| R-06 | P2 | CI | **Verified.** The old template ran the whole suite on Linux without `npm ci`, with Windows-only tests and 4 tests that need local artifacts, checked the freeze against a tag that a shallow checkout does not have, and used mutable action tags, default token permissions and no timeouts | hardened workflow in `ci/github-ci.yml` | `test_the_ci_workflow_is_least_privilege_pinned_and_secret_free`, `test_an_installed_workflow_is_identical_to_the_reviewed_template` | **Open**: the file must be copied to `.github/workflows/` and has not run on GitHub (C-2) |
+| R-06 | P2 | CI | **Verified.** The old template ran the whole suite on Linux without `npm ci`, with Windows-only tests and 4 tests that need local artifacts, checked the freeze against a tag that a shallow checkout does not have, and used mutable action tags, default token permissions and no timeouts | hardened workflow in `ci/github-ci.yml` | `test_the_ci_workflow_is_least_privilege_pinned_and_secret_free`, `test_an_installed_workflow_is_identical_to_the_reviewed_template` | **Closed 2026-10-30** (C-2): installed on GitHub, hosted run #11 green |
 | R-07 | P2 | frozen `server.py` | **Verified by reading the code and by confirming the payload is stored and returned verbatim (not executed in a browser).** The fallback `STATUS_PAGE` writes `device.os` (free text from a device) into `innerHTML`. Scenario: a hostile enrolled device, an operator who opens `/` on a checkout with no built frontend and pastes the admin key into that page (it is kept in `localStorage`) | not edited (protected). Mitigated where it matters: the Docker image always ships the built SPA, and the gateway sends `script-src 'self'`, which blocks the inline script and handlers. Proposed amendment: escape `x.info.os`, `x.info.os_release` and `x.device_id` in that template | `test_the_front_page_forbids_inline_script_...`, `test_the_docker_image_ships_the_built_frontend_...` | **Accepted risk with mitigation**; fix needs an `AMENDMENTS.md` entry plus the manifest hash |
 | R-08 | P2 | gateway + frozen `server.py` | **Verified.** `limit=-1` on `/api/process`, `/api/connections`, `/api/context` returns every row; one user can make the server build a very large response | gateway clamps to 1 to 5000 | `test_history_endpoints_refuse_an_unbounded_limit` (3 routes, 8 bad values) | **Fixed** |
 | R-09 | P2 | gateway | **Verified.** A decoded `%0a` in a URL that reached an unhandled error wrote a forged line into the log | path logged with `%r` | `test_a_newline_in_the_request_path_cannot_forge_a_log_line` | **Fixed** |
@@ -141,7 +141,7 @@ Severity: P0 critical, P1 high, P2 meaningful but not blocking, P3 improvement. 
 
 ### Conditions before the next stage (these are what "conditionally" means)
 - **C-1** Settle the old key (2.4 step 1 and 2) and the history question (2.5) before any push or upload.
-- **C-2** Copy the workflow to `.github/workflows/ci.yml` and obtain a green hosted run. Until then CI is locally validated only.
+- **C-2** Done 2026-10-30: the workflow is installed in the private GitHub repository and hosted run #11 is green. The GitHub copy and `ci/github-ci.yml` must stay identical.
 - **C-3** On the real host: repeat the `X-Forwarded-For` check (4.3), decide the Vercel question, and run `python deploy/preflight.py`.
 - **C-4** Run the container checks through the full compose stack (Caddy, TLS, the private network) on the real host. The image alone was rebuilt and probed locally; Caddy was tested only as a local binary (4.3).
 - **C-5** Legal review of the privacy notice, SMTP and TLS exercised on a real host (unchanged from the audit report).
@@ -191,9 +191,9 @@ python tools/container_security_probe.py --base http://127.0.0.1:8899 --containe
 
 Why not `BLOCKED`: there is no open P0, and every defect that could be demonstrated locally (R-01, R-02, R-03, R-05, R-08 to R-12) is fixed and has a regression test that was seen to fail without the fix. The old key (R-04) is not current and nothing has left this machine.
 
-Why not `READY FOR NEXT VALIDATION STAGE`: five things are not done and cannot be done from here.
+Why not `READY FOR NEXT VALIDATION STAGE`: four things are not done and cannot be done from here (C-2 is now done).
 1. **C-1** the old key and the history question are the owner's to settle, and must be settled before any push;
-2. **C-2** the CI workflow is not installed and has never run on GitHub;
+2. ~~**C-2** the CI workflow is not installed and has never run on GitHub;~~ done 2026-10-30;
 3. **C-3** the proxy and Vercel behaviour has not been checked on the real host;
 4. **C-4** the full compose stack (Caddy, TLS) has not been run;
 5. **C-5** the privacy notice has not had legal review, and SMTP and TLS have not been exercised on a real host.
