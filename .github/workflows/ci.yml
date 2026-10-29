@@ -60,8 +60,8 @@ jobs:
       - run: pip install -e ".[all,dev]" nbformat scikit-learn
       - run: npm ci
         working-directory: frontend
-      # tests/test_activity.py copies an executable into /tmp, which Windows resolves to C:\tmp; a fresh runner does not have it.
-      - run: New-Item -ItemType Directory -Force C:\tmp | Out-Null
+      # tests/test_activity.py copies an executable into /tmp, which Windows resolves to \tmp on the working drive (D: on a runner, where it does not exist).
+      - run: New-Item -ItemType Directory -Force (Join-Path (Get-Location).Drive.Root tmp) | Out-Null
       - name: full suite
         shell: bash
         run: >
