@@ -48,5 +48,5 @@ def test_v9_frontend_chart_contract():
     assert "threshold" in content.lower(), "Threshold line missing from AnomalyAnalytics view"
     assert "5-min" in content or "5 min" in content or "bin" in content, "Bin resolution missing from timeline subtitle"
     assert "UTC" in content, "UTC tooltip/indication missing"
-    assert "IST" in content, "IST time display missing"
+    assert "local time zone" in content, "local time zone note missing"
     assert "fallback_only" in content or "insufficient_history" in content, "Honest state banners missing"
