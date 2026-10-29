@@ -58,8 +58,8 @@ def test_h1_frontend_contract_and_static_quality():
     required_honest_terms = [
         "insufficient_history",
         "stale",
-        "low_confidence",
-        "single_device",
+        "fallback_only",
+        "insufficient_fleet_devices",
     ]
     for term in required_honest_terms:
         assert term in content.lower(), f"H1: Honest banner term '{term}' not found in AnomalyAnalytics.tsx"
