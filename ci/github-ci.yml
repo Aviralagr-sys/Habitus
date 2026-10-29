@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Fast portable subset on Linux (the Docker image is Linux). tests/test_agent_reliability.py::test_keep_awake_thread_execution_state
-  # needs ctypes.windll, so it only runs in the Windows job below; it is not skipped anywhere.
+  # Fast portable subset on Linux (the Docker image is Linux). Two tests need real Windows (ctypes.windll; real Windows process sampling),
+  # so they only run in the Windows job below; they are not skipped anywhere.
   backend-linux:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -33,7 +33,10 @@ jobs:
       - name: protected files still match the manifest
         run: python tools/verify_triage_freeze.py HEAD
       - name: tests (portable subset)
-        run: python -m pytest -q tests acceptance_v5 acceptance_v6 --deselect tests/test_agent_reliability.py::test_keep_awake_thread_execution_state
+        run: >
+          python -m pytest -q tests acceptance_v5 acceptance_v6
+          --deselect tests/test_agent_reliability.py::test_keep_awake_thread_execution_state
+          --deselect acceptance_v6/test_j1_real_profile.py::test_j1_real_psutil_collection_and_profile
 
   # The full suite on Windows, the supported platform. Four acceptance tests read local, git-ignored files that a fresh clone cannot have
   # (data/processed/*, real-data reports, server_data/run_server.ps1). They are deselected by name here, and they still run on the laptop.
@@ -57,6 +60,8 @@ jobs:
       - run: pip install -e ".[all,dev]" nbformat scikit-learn
       - run: npm ci
         working-directory: frontend
+      # tests/test_activity.py copies an executable into /tmp, which Windows resolves to C:\tmp; a fresh runner does not have it.
+      - run: New-Item -ItemType Directory -Force C:\tmp | Out-Null
       - name: full suite
         shell: bash
         run: >
