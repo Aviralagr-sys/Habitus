@@ -921,18 +921,18 @@ export const SettingsView: React.FC = () => {
               </h2>
               <span
                 className={`px-3 py-1 text-xs font-mono rounded-full font-semibold border ${
-                  peers.filter((p) => p.sample_count > 0).length >= 2
+                  peers.filter((p) => p.sample_count > 0).length >= 1
                     ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                     : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
                 }`}
               >
-                {peers.filter((p) => p.sample_count > 0).length >= 2
-                  ? `${peers.filter((p) => p.sample_count > 0).length} devices reporting`
-                  : 'Needs 2+ reporting devices'}
+                {peers.filter((p) => p.sample_count > 0).length >= 1
+                  ? `${peers.filter((p) => p.sample_count > 0).length} reporting`
+                  : 'No device reporting yet'}
               </span>
             </div>
             <p className="text-xs text-[var(--mu)] leading-relaxed">
-              Each device's samples are stored separately by device ID. With two or more reporting devices the Anomaly analytics page can also compare them, to tell a change on one machine from something every machine did.
+              Each device's samples are stored separately by device ID.
               </p>
           </div>
 

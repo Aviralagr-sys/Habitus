@@ -216,13 +216,19 @@ export const TelemetryProvider: React.FC<{ children: ReactNode }> = ({ children 
     return () => clearTimeout(timer);
   }, [isAuthenticated, selectedDevice, refresh]);
 
-  // Periodic auto-refresh timer
+  // Periodic auto-refresh timer. A tab in the background polls every 60 s instead: alerts still arrive and the title still shows them,
+  // and a hosted dashboard stays inside a free plan's request quota (one refresh is about 9 API requests).
   useEffect(() => {
     if (!autoRefresh || !isAuthenticated) return;
-    const intervalId = setInterval(() => {
+    let timer = 0;
+    const tick = () => {
       void refresh();
-    }, refreshInterval * 1000);
-    return () => clearInterval(intervalId);
+      timer = window.setTimeout(tick, (document.hidden ? Math.max(refreshInterval, 60) : refreshInterval) * 1000);
+    };
+    timer = window.setTimeout(tick, refreshInterval * 1000);
+    const onVisible = () => { if (!document.hidden) void refresh(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', onVisible); };
   }, [autoRefresh, isAuthenticated, refreshInterval, refresh]);
 
   return (

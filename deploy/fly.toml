@@ -1,5 +1,5 @@
 # Alternative backend host: fly launch --copy-config --no-deploy; fly volumes create chronos_data --size 3; fly deploy
-app = "chronosops-api"
+app = "habitus-api"
 primary_region = "sin"
 [build]
   dockerfile = "deploy/Dockerfile"

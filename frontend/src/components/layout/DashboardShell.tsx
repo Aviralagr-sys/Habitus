@@ -10,7 +10,7 @@ const GlobalDataTerrain = lazy(() =>
 );
 
 // Text- and chart-heavy pages dim the backdrop so numbers stay readable.
-const DIMMED_VIEWS: DashboardView[] = ['metrics', 'analytics', 'alerts', 'activity', 'security', 'timeline', 'logs', 'settings', 'events', 'auth', 'about'];
+const DIMMED_VIEWS: DashboardView[] = ['metrics', 'alerts', 'activity', 'security', 'timeline', 'logs', 'settings', 'events', 'auth', 'about'];
 
 interface DashboardShellProps {
   currentView: DashboardView;

@@ -5,13 +5,13 @@
 ## How it works
 * **Separate data per user.** Each account gets its own folder `server_data/users/<id>/` with its own `telemetry.db` and
   `telemetry_context.db`, served by its own server instance. A request signed in as user A can only ever open A's files.
-  (Your decision said both "shared database, different entries" and "different database for each user"; separate databases
+  (The requirements asked for both "shared database, different entries" and "different database for each user"; separate databases
   were built because they isolate by construction. One shared file with an `owner_id` column is possible but needs a change
   to every query in the frozen server.)
 * **Sign-up asks for an email, a name (required), a phone number (optional) and a password; an invite code is optional.** Without one,
   an account is created if the address has made fewer than 5 sign-ups this hour. Set `TELEMETRY_REQUIRE_INVITE=1` to make invites
   mandatory again. A code that is typed in must be valid. The name and phone number are kept with the account (shown to the
-  administrator and in the account's own export) and are covered by the privacy notice (version 2).
+  administrator and in the account's own export) and are covered by the sign-up privacy notice (version 3).
 * **Invites.** `POST /api/admin/invites` with the admin key (header `X-API-Key`) returns a one-time code
   valid 7 days. Body `{"note":"for Sam","adopt_legacy":false}`. `adopt_legacy:true` makes that account share the
   original `server_data` folder (use it once, for yourself, so your existing laptop data appears under your login).

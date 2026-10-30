@@ -49,17 +49,3 @@ def test_h1_frontend_contract_and_static_quality():
         shell=True,
     )
     assert res_build.returncode == 0, f"H1: Frontend build / tsc -b failed:\n{res_build.stdout}\n{res_build.stderr}"
-
-    # 3. Check source honesty: Verify key banner terms exist in frontend components
-    analytics_view = frontend_dir / "src/components/views/AnomalyAnalytics.tsx"
-    assert analytics_view.exists()
-    content = analytics_view.read_text(encoding="utf-8")
-
-    required_honest_terms = [
-        "insufficient_history",
-        "stale",
-        "fallback_only",
-        "insufficient_fleet_devices",
-    ]
-    for term in required_honest_terms:
-        assert term in content.lower(), f"H1: Honest banner term '{term}' not found in AnomalyAnalytics.tsx"

@@ -17,6 +17,7 @@ import re
 import secrets
 import shutil
 import smtplib
+import ssl
 import threading
 import sqlite3
 import tempfile
@@ -77,7 +78,8 @@ NOTICE = {
         "This service stores the computer telemetry your devices send it (CPU, memory, disk, network, temperature, "
         "process and connection names, and, only if you switch them on, activity and security checks). Your data is kept in "
         "a database folder of its own that other users' requests cannot reach. Samples are deleted after 90 days; "
-        "sign-in attempts after 30 days; the account audit log after one year. Your email is used to sign you in. "
+        "sign-in attempts after 30 days; the account audit log after one year. Both record the internet address (IP address) you connected from, "
+        "and they are kept for those periods even after you delete your account. Your email is used to sign you in. "
         "The name and the optional phone number you give when you sign up are kept with your account so the administrator knows who it belongs to; "
         "they are not shared with anyone else. "
         "You can download everything or delete your account and your data at any time from Settings. "
@@ -166,9 +168,10 @@ def send_mail(to: str, subject: str, body: str) -> None:
     m["From"] = os.environ.get("TELEMETRY_SMTP_FROM") or os.environ.get("TELEMETRY_SMTP_USER", "noreply@localhost")
     m.set_content(body)
     host, port = os.environ["TELEMETRY_SMTP_HOST"], int(os.environ.get("TELEMETRY_SMTP_PORT", "587"))
-    with (smtplib.SMTP_SSL(host, port, timeout=20) if port == 465 else smtplib.SMTP(host, port, timeout=20)) as s:
+    ctx = ssl.create_default_context()      # smtplib's own default does not check the server certificate, so the password could be read by anyone in between
+    with (smtplib.SMTP_SSL(host, port, timeout=20, context=ctx) if port == 465 else smtplib.SMTP(host, port, timeout=20)) as s:
         if port != 465:
-            s.starttls()
+            s.starttls(context=ctx)
         if os.environ.get("TELEMETRY_SMTP_USER"):
             s.login(os.environ["TELEMETRY_SMTP_USER"], os.environ.get("TELEMETRY_SMTP_PASSWORD", ""))
         s.send_message(m)
@@ -322,6 +325,9 @@ def create_gateway(data_dir: Path, admin_key: str = ""):
         d, buf = user_dir(u), io.BytesIO()
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z, tempfile.TemporaryDirectory() as tmp:
             z.writestr("account.txt", f"email: {u['email']}\nname: {u['name']}\nphone: {u['phone']}\ncreated: {u['created']}\n")
+            rec = acc.my_records(u["id"], u["email"])
+            z.writestr("account_log.txt", "audit log (time, event, address):\n" + "".join(f"{r['ts']}  {r['event']}  {r['ip']}\n" for r in rec["audit_log"])
+                       + "\nsign-in attempts (time, address, 1 = succeeded):\n" + "".join(f"{r['ts']}  {r['ip']}  {r['ok']}\n" for r in rec["login_attempts"]))
             for name in ("telemetry.db", "telemetry_context.db"):
                 if (d / name).exists():
                     snap = Path(tmp) / name

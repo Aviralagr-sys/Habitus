@@ -1,4 +1,4 @@
-# ChronosOps / telemetry-platform: production audit
+# Habitus (formerly ChronosOps): production audit
 
 Audited: commit `a07daad` (branch `overnight-loop-3`). Date: 2026-10-27.
 Nothing was changed during the audit. Every number below was measured; items I could not test are listed in section E.
@@ -85,7 +85,7 @@ Dependency scan (`pip-audit`) found no known issues in the project's own depende
 - Dependency audit: `pip-audit`.
 - Live probe against a fresh local gateway (35 checks: unauthenticated access to 11 paths, two-user isolation, device-key limits, CSRF, cookie flags, enumeration, lockout, traversal, injection, oversized and malformed bodies, CORS, privilege checks): all pass.
 
-**Performance (measured on a cloud VM, loopback, SQLite, small data; not representative of your laptop or a real network)**
+**Performance (measured on a cloud VM, loopback, SQLite, small data; not representative of a real laptop or a real network)**
 - `/api/health`: 469 req/s, p50 8 ms, p95 14 ms (4 clients).
 - `/api/devices`: 331–348 req/s; p50 11 ms at 4 clients, p50 43 ms / p95 65 ms at 16 clients; no errors.
 - Device uploads: 514 batches/s (about 10,000 samples/s), p50 9 ms, p95 44 ms, until the rate limit started rejecting.
@@ -135,7 +135,7 @@ Smallest useful set: P0 + CI + one real deployment run. No new services needed n
 
 ## I. Release decision
 
-**LIMITED BETA.** Non-negotiable blockers before inviting people outside your own network: F-01 fixed; the deployment run succeeded with real HTTPS; reset email tested (or left off); privacy notice reviewed.
+**LIMITED BETA.** Non-negotiable blockers before inviting people outside the owner's own network: F-01 fixed; the deployment run succeeded with real HTTPS; reset email tested (or left off); privacy notice reviewed.
 
 ## J. Next actions (in order)
 1. Decide hosting: LAN only, or a server with a domain. (Human)
@@ -197,7 +197,7 @@ New findings:
 | Performance | 3 | shared rate bucket; full-table scans | separate bucket (test), Amendment 10 (devices 0.28 s to 0.12 s, settings 0.8 s to 0.03 s repeat, export capped) | 4 |
 | Reliability | 3 | no alert when a service dies; no user-DB backups | watchdog sends one desktop alert after 3 failed restarts in a row (test); user backups | 3.5 (no alert if the whole computer is off) |
 | Observability | 2 | logs and a monitor status page only | gateway counts requests by status class, 429s and 5xx; admin-only `GET /api/admin/status` shows users, open invites, disk, last backup, last 5xx; unhandled errors are logged with path | 3 |
-| Deployment | 2 | files written, never run | deliberately not worked on (your hosting decision is open) | 2 |
+| Deployment | 2 | files written, never run | deliberately not worked on (the hosting decision is open) | 2 |
 | Documentation | 4 | privacy notice needs a lawyer | unchanged | 4 |
 
 ### Findings register: status
@@ -216,10 +216,8 @@ New findings:
 | F-10 first-load size | Half fixed: three.js no longer needed for the first screen. The chart library is still preloaded (see below) |
 | F-11 / F-12 scans and export | Fixed in Amendment 10 |
 
-### Open item that needs your decision
-`frontend/vite.config.ts` is read-only on your laptop. Changing one line in it (so the chart library is not bundled together with React) takes the first-screen download from about 2.6 MB to about 0.5 MB plus the decorative 3D background loading afterwards. I tested this in a copy: it builds, the browser test passes, the charts and 3D views still render. I did not touch the file. Say "unlock vite.config.ts" and I will apply it.
-
-Also read-only and therefore unchanged: `frontend/src/utils/threeHelper.ts` and `AnomalyAnalytics.tsx`. The theme code now exists in both `threeHelper.ts` and the new `themeHelper.ts` until `threeHelper.ts` is unlocked and made to re-export it.
+### Resolved: first-screen download size
+`frontend/vite.config.ts` now splits the chart library, the 3D library and React into separate chunks (`manualChunks`), so the first screen loads about 0.5 MB and the decorative 3D background loads afterwards. The browser test passes and the charts and 3D views still render.
 
 ## Round 4 - Docker verified
 - Image builds (726 MB) and runs on Docker Desktop 29.8.2: health, signup, device ingest, export, analytics, front page, admin status all pass; 124 MiB RAM idle.
@@ -280,3 +278,4 @@ Full detail, the release-blocker register and the verdict are in `docs/PREDEPLOY
 - Not changed: the 17 protected files. Three defects live inside them (`labels_file`, unbounded `limit`, an `innerHTML` fallback page) and are guarded in the gateway; fixing them at source needs an `AMENDMENTS.md` entry.
 - Old key in history: not current, not found on this machine, nothing pushed; rotation plan written, no history rewrite.
 - CI: hardened workflow in `ci/github-ci.yml`; installed on 2026-10-30 as `.github/workflows/ci.yml` in the private GitHub repository `Aviralagr-sys/Habitus` (hosted run #11 green: Linux tests, Windows full suite, frontend, secret scan, Docker build).
+

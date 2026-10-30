@@ -1,9 +1,9 @@
 """
-collect.py — the "Telegraf replacement": reads system metrics via psutil and
-returns ONE flat dict per sample, e.g. {"cpu.percent_total": 12.5, ...}.
+collect.py — reads system metrics via psutil and returns ONE flat dict per
+sample, e.g. {"cpu.percent_total": 12.5, ...}.
 
-Metric groups (mirrors Telegraf's cpu, mem, swap, disk, diskio, net, netstat,
-processes, system, temp, sensors/battery inputs):
+Metric groups (cpu, mem, swap, disk, diskio, net, netstat, processes, system,
+temperature and battery):
 
   cpu.*      total/min/max-core %, user/system/idle/iowait %, freq, ctx switches,
              interrupts, load averages

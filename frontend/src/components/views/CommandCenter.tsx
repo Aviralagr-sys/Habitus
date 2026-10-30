@@ -75,7 +75,7 @@ export const CommandCenter: React.FC<Props> = ({ onNavigate }) => {
     { id: 'alerts' as const, Icon: Siren, title: 'Resource alerts', on: !!monitorStatus?.running, state: !monitorStatus ? 'Unavailable' : !monitorStatus.running ? 'Monitor stopped' : openAlerts ? `${openAlerts} open` : 'Nothing open' },
     { id: 'activity' as const, Icon: Eye, title: 'Activity', on: !!activity?.consent.accepted, state: !activity ? 'Unavailable' : !activity.consent.accepted ? 'Off · needs your OK' : activity.activity ? activity.activity.label : 'On · waiting for a reading' },
     { id: 'security' as const, Icon: ShieldCheck, title: 'Security', on: !!security?.consent.accepted, state: !security ? 'Unavailable' : !security.consent.accepted ? 'Off · needs your OK' : !security.last_seen ? 'On · waiting for the first check' : `${LEVEL_TEXT[security.level].headline} · score ${security.score}` },
-    { id: 'analytics' as const, Icon: Gauge, title: 'Spike detector', on: !!monitorStatus?.running, state: !monitorStatus ? 'Unavailable' : !monitorStatus.running ? 'Monitor stopped' : mine.some((a) => a.spike) ? `${mine.filter((a) => a.spike).length} spike alert${mine.filter((a) => a.spike).length === 1 ? '' : 's'} open` : 'Watching · nothing unusual' },
+    { id: 'alerts' as const, Icon: Gauge, title: 'Spike detector', on: !!monitorStatus?.running, state: !monitorStatus ? 'Unavailable' : !monitorStatus.running ? 'Monitor stopped' : mine.some((a) => a.spike) ? `${mine.filter((a) => a.spike).length} spike alert${mine.filter((a) => a.spike).length === 1 ? '' : 's'} open` : 'Watching · nothing unusual' },
   ];
 
   const links: { id: DashboardView; title: string; text: string }[] = [
@@ -84,7 +84,6 @@ export const CommandCenter: React.FC<Props> = ({ onNavigate }) => {
     { id: 'device_explorer', title: 'Device explorer', text: 'Turn the 3D model and inspect each part.' },
     { id: 'metrics', title: 'Metrics explorer', text: 'Chart any reading over time.' },
     { id: 'timeline', title: 'Timeline', text: 'What happened, in order.' },
-    { id: 'analytics', title: 'Anomaly analytics', text: 'How spikes are judged, and the daily-pattern model.' },
   ];
 
   return (
@@ -142,7 +141,7 @@ export const CommandCenter: React.FC<Props> = ({ onNavigate }) => {
         <h2 className="text-[clamp(28px,3.4vw,40px)] font-light sora text-[var(--tx)]">On watch</h2>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {guards.map(({ id: gid, Icon, title, on, state }) => (
-            <li key={gid}>
+            <li key={title}>
               <button type="button" onClick={() => onNavigate(gid)} className={`${card} w-full h-full p-5 text-left cursor-pointer hover:-translate-y-0.5 transition-transform`}>
                 <div className="flex items-center justify-between">
                   <Icon className="w-5 h-5" style={{ color: on ? 'var(--sig)' : 'var(--mu)' }} />

@@ -1,9 +1,12 @@
 """Pre-deployment hardening: things a release must not get wrong that were not covered before.
 Each test names the failure it prevents. Synthetic data only; no network, no real keys."""
+import io
+import json
 import re
 import sqlite3
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -55,6 +58,26 @@ def _signup(c, email, forwarded=None):
     return c.post("/api/auth/signup", json={"email": email, "password": PW, "invite": inv, "accept_notice": True, "name": "Test User"}, headers=h)
 
 
+def _preflight(tmp_path, domain, public_url):
+    for f in ("deploy/Dockerfile", "deploy/docker-compose.yml", "frontend/package-lock.json"):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_text("x", encoding="utf-8")
+    (tmp_path / "vercel.json").write_text((ROOT / "vercel.json").read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "deploy" / ".env").write_text(f"DOMAIN={domain}\nTELEMETRY_PUBLIC_URL={public_url}\n", encoding="utf-8")
+    return subprocess.run([sys.executable, str(ROOT / "deploy" / "preflight.py")], cwd=tmp_path, capture_output=True, text=True)
+
+
+def test_preflight_does_not_demand_vercel_when_the_dashboard_and_backend_share_one_host(tmp_path):
+    """DEPLOY.md path A serves the dashboard from the backend itself; vercel.json (still holding its placeholder) is then unused."""
+    r = _preflight(tmp_path, "habitus.invalid", "https://habitus.invalid")
+    assert (r.returncode, r.stdout.strip()) == (0, "preflight ok")
+
+
+def test_preflight_still_demands_a_real_backend_in_vercel_json_when_the_hosts_differ(tmp_path):
+    r = _preflight(tmp_path, "api.habitus.invalid", "https://habitus.vercel.invalid")
+    assert r.returncode == 1 and "YOUR-BACKEND-HOST" in r.stdout
+
+
 def behind_proxy(tmp_path, trusted):
     app = create_gateway(tmp_path / "sd", admin_key="admin-key-for-tests-123")
     # the real peer is a proxy container, not loopback; uvicorn applies the same middleware for --behind-proxy
@@ -94,6 +117,30 @@ def test_a_client_cannot_pick_its_own_address_through_a_forged_forwarded_for(tmp
     codes = [c.post("/api/auth/login", json={"email": f"n{i}@x.io", "password": "wrong password 1"}, headers={**spoof, "X-Forwarded-For": f"{i}.1.1.1, 203.0.113.9"}).status_code for i in range(31)]
     assert codes[-1] == 429, "rotating the forged part must not reset the per-address lockout"
     assert c.post("/api/auth/login", json={"email": "owner@x.io", "password": PW}, headers={**H, "X-Forwarded-For": "198.51.100.7"}).status_code == 200
+
+
+def test_the_export_includes_the_logged_addresses_and_the_notice_says_they_are_kept(tmp_path):
+    """The notice promises a download of everything and a deletion; the address logs are kept after deletion, so the notice must say so and the export must show them."""
+    c = TestClient(create_gateway(tmp_path / "sd", admin_key="admin-key-for-tests-123"), base_url="http://localhost", client=("203.0.113.5", 40000))
+    assert _signup(c, "a@x.io").status_code == 200
+    log = zipfile.ZipFile(io.BytesIO(c.get("/api/auth/export").content)).read("account_log.txt").decode()
+    assert "signup  203.0.113.5" in log and "203.0.113.5  1" in log
+    text = c.get("/api/auth/notice").json()["text"]
+    assert "IP address" in text and "even after you delete your account" in text
+
+
+def test_hsts_is_sent_once_by_the_app_and_not_added_again_by_caddy(tmp_path):
+    """The compose run (C-4) showed two identical Strict-Transport-Security headers: the app sends one on https, and the Caddyfile added another."""
+    assert "Strict-Transport-Security" not in (ROOT / "deploy" / "Caddyfile").read_text(encoding="utf-8")
+    r = behind_proxy(tmp_path, COMPOSE_TRUST).get("/api/health", headers={"X-Forwarded-Proto": "https"})
+    assert r.headers.get_list("strict-transport-security") == ["max-age=31536000"]
+
+
+def test_the_monitor_runs_cleanly_before_any_agent_has_reported(tmp_path):
+    """A fresh container starts the monitor before telemetry.db exists; it used to raise (and log a traceback every pass) until the first sample."""
+    from telemetry import monitor
+    assert monitor.tick(tmp_path / "telemetry.db", tmp_path / "telemetry_context.db", notify=lambda t, b: None) == []
+    assert monitor.refresh_analytics(tmp_path / "telemetry.db", tmp_path / "processed", 60) is False      # and does not try to analyse nothing
 
 
 def test_without_proxy_trust_every_visitor_shares_one_address_in_the_lockout(tmp_path):
@@ -279,7 +326,7 @@ def test_the_ci_workflow_is_least_privilege_pinned_and_secret_free():
                 assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", step["uses"]), f"{name}: {step['uses']} must be pinned to a commit"
                 if step["uses"].startswith("actions/checkout"):
                     assert step["with"]["persist-credentials"] is False
-    assert "chronosops:ci" in text and "docker push" not in text and "deploy" not in " ".join(wf["jobs"]).lower()
+    assert "habitus:ci" in text and "docker push" not in text and "deploy" not in " ".join(wf["jobs"]).lower()
 
 
 def test_every_changed_protected_file_has_a_recorded_amendment():
@@ -293,3 +340,10 @@ def test_every_changed_protected_file_has_a_recorded_amendment():
     amendments = (ROOT / "AMENDMENTS.md").read_text(encoding="utf-8").lower()
     unrecorded = [p for p, h in now.items() if h != then.get(p) and h not in amendments]
     assert not unrecorded, f"protected files changed without a recorded amendment: {unrecorded}"
+
+
+def test_vercel_never_caches_api_replies():
+    """Vercel's CDN honours upstream cache headers on external rewrites by default; an API reply is per-user and must never be shared."""
+    cfg = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    api = [h for h in cfg["headers"] if h["source"].startswith("/api/")]
+    assert api and {"key": "x-vercel-enable-rewrite-caching", "value": "0"} in api[0]["headers"]

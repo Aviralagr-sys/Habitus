@@ -12,8 +12,8 @@ Every 5 min: Defender and firewall state, Remote Desktop, startup entries, Defen
 
 It does nothing until the dashboard says the person pressed Allow, asks again every 15 s, and writes nothing to disk.
 
-Run:      python -m telemetry.security_sampler --server http://localhost:8765 --key-file server_data/api_key.txt --device-id laptop-aviral
-Preview:  python -m telemetry.security_sampler --device-id laptop-aviral --dry-run     (prints exactly what would be sent; sends nothing)
+Run:      python -m telemetry.security_sampler --server http://localhost:8765 --key-file server_data/api_key.txt --device-id my-laptop
+Preview:  python -m telemetry.security_sampler --device-id my-laptop --dry-run     (prints exactly what would be sent; sends nothing)
 """
 
 from __future__ import annotations

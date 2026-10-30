@@ -94,6 +94,8 @@ def _iso(dt: datetime) -> str:
 
 
 def _live_devices(db: Path, now: datetime) -> List[str]:
+    if not Path(db).exists():      # a fresh deployment has no database until the first agent reports
+        return []
     with sqlite3.connect(f"file:{Path(db).resolve().as_posix()}?mode=ro", uri=True) as c:
         rows = c.execute("SELECT device_id, MAX(ts) FROM samples WHERE ts<=? GROUP BY device_id", (now.isoformat(),)).fetchall()
     return [d for d, ts in rows if (now - _parse(ts)).total_seconds() <= STALE_S]
@@ -305,6 +307,8 @@ def _offline_alerts(cx: sqlite3.Connection, db: Path, now: datetime, awake_since
                     notify: Callable[[str, str], None]) -> List[Dict[str, Any]]:
     """Open an advisory for a device whose agent went silent while we were watching; resolve it when data returns."""
     out: List[Dict[str, Any]] = []
+    if not Path(db).exists():
+        return out
     with sqlite3.connect(f"file:{Path(db).resolve().as_posix()}?mode=ro", uri=True) as c:
         rows = c.execute("SELECT device_id, MAX(ts) FROM samples WHERE ts<=? GROUP BY device_id", (now.isoformat(),)).fetchall()
     for device, ts in rows:
@@ -402,6 +406,8 @@ def refresh_analytics(db: Path, proc_dir: Path, every_s: float, now: Optional[da
         # Only at the critical level: a laptop that always runs at 91-96% must still get a fresh model.
         if last and (last[0]["metrics"].get("mem.percent") or 0) >= _RAM_CRIT:
             return False
+    if not Path(db).exists():      # nothing to analyse until the first agent has reported
+        return False
     _last_attempt["t"] = time.monotonic()
     from telemetry.pipeline_runner import run_pipeline_for_all_devices
     res = run_pipeline_for_all_devices(str(db), str(proc_dir))

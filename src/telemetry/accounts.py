@@ -25,7 +25,7 @@ MAX_FAILS_IP = 30
 FAIL_WINDOW_MIN = 15
 AUDIT_KEEP_DAYS = 365      # retention: audit log 1y, login attempts 30d, expired sessions/invites on purge
 ATTEMPT_KEEP_DAYS = 30
-NOTICE_VERSION = 2          # 2: the notice now says the name and phone number given at sign-up are kept
+NOTICE_VERSION = 3          # 2: says the name and phone number given at sign-up are kept; 3: says internet addresses are logged and outlive the account
 SIGNUPS_PER_IP_HOUR = 5    # signing up without an invite is open to anyone who can reach the server, so it is rate limited
 DEVICE_PREFIX = "cop_dev_"
 _EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$")
@@ -342,6 +342,12 @@ class Accounts:
                 c.execute(f"DELETE FROM {t} WHERE user_id=?", (user_id,))
             c.execute("DELETE FROM users WHERE id=?", (user_id,))
         self.audit("account_deleted", user_id)
+
+    def my_records(self, user_id: str, email: str) -> dict:
+        """What the account database keeps about this person besides the account row, so the data export is complete."""
+        with self._c() as c:
+            return {"audit_log": c.execute("SELECT ts, event, ip FROM audit_log WHERE user_id=? ORDER BY ts", (user_id,)).fetchall(),
+                    "login_attempts": c.execute("SELECT ts, ip, ok FROM login_attempts WHERE email=? ORDER BY ts", (email,)).fetchall()}
 
     # ---- device keys (write-only ingest credentials) ------------------------------------------------------
     def create_device_key(self, user_id: str, label: str) -> str:

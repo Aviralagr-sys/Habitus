@@ -1,143 +1,177 @@
-# telemetry-platform
+# Habitus
 
-Your own Telegraf + InfluxDB, in Python. Three commands:
+Habitus is a self-hosted health and security monitor for laptops. A small agent on each computer reports system metrics every 15 seconds to a server you run. A web dashboard shows what is happening, raises alerts with the likely cause and the steps to fix it and, only after the person presses *Allow*, watches for signs of ransomware, weak Windows protection and suspicious start-up or network behaviour.
 
-| Command | Runs on | Does |
+Habitus is an early-warning aid, not antivirus. It explains and warns; it blocks nothing by itself. [docs/LIMITATIONS_AND_HARDENING.md](docs/LIMITATIONS_AND_HARDENING.md) lists what it cannot do.
+
+## Features
+
+| Area | What it provides |
+|---|---|
+| Resource monitoring | About 75 metrics (CPU, memory, disk, network, connection counts, process counts, battery and temperature where the OS exposes them), kept for 90 days. Missing data is shown as a gap, never as zero. |
+| Alerts | Threshold alerts and a spike detector that compares each reading with the device's own recent history. Each alert states a likely cause and the steps to fix it. |
+| Activity (opt-in) | Which kind of program is using the machine (game, browser, call, build), so a spike can be explained. |
+| Security (opt-in) | Indicators of ransomware-like file activity, Windows protection settings, start-up, USB and network changes, grouped into incidents with severity and confidence shown separately. Response actions are off by default and need typed approval. |
+| Accounts | Sign-up with e-mail and password, separate data for every user, device keys that can only upload, and export or deletion of a person's own data. |
+| Dashboard | A React web app: Command centre, Overview, Alerts, Activity, Security, Devices, Metrics, Timeline, Logs, Events and labels, Settings, Account. |
+
+## How it fits together
+
+```
+ monitored computers                        Habitus server                         browser
+┌────────────────────┐   HTTPS + device   ┌─────────────────────────────┐
+│ telemetry-agent    │ ─────────────────► │ gateway: accounts, keys,    │ ◄──── dashboard
+│ security sampler   │   key (spooled     │   rate limits, one private  │       (React app)
+│ activity sampler   │   locally when     │   SQLite database per user  │
+└────────────────────┘   offline)         │ monitor: alerts, spikes,    │
+                                          │   analytics, retention      │
+                                          └─────────────────────────────┘
+```
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the full data flow and says what is trusted with what.
+
+| Command | Runs on | Purpose |
 |---|---|---|
-| `telemetry-server` | **your PC (admin)** | Central database + API + Observability Monitoring Dashboard |
-| `telemetry-agent`  | **every PC** (yours too) | Samples ~75 metrics every 15 s, ships them to your PC |
-| `telemetry-export` | your PC | Turns the database into a CSV/Parquet dataset |
+| `python -m telemetry.gateway` | the server | The multi-user front door; serves the dashboard and the API. `telemetry-server` starts the underlying single-user server. |
+| `telemetry-agent` | every monitored computer | Samples metrics every 15 seconds and ships them to the server. |
+| `python -m telemetry.monitor` | the server | Alerts, spike detection, per-user analytics and the 90-day cleanup. |
+| `python -m telemetry.security_sampler`, `python -m telemetry.activity_sampler` | monitored computers, opt-in | Consent-gated security and activity checks. |
+| `telemetry-export` | the server | Writes the stored samples as CSV or Parquet. |
 
-```
- laptop-B ─┐
- laptop-C ─┼── HTTP POST (API key) ──►  YOUR PC: telemetry-server ──► server_data/telemetry.db
- laptop-D ─┘   (spooled locally if offline)                       ├──► Observability Dashboard (Web UI)
-                                                                  └─► telemetry-export ──► dataset.parquet
-```
+## Quick start (one computer)
 
-## 1. Install (every PC)
+Requirements: Python 3.9 or newer and Node.js 20 or newer (to build the dashboard).
+
 ```bash
-python -m venv venv && source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install .            # agent only
-pip install ".[all]"     # on YOUR PC: adds server + parquet
+python -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
+pip install ".[all]"
+cd frontend && npm ci && npm run build && cd ..
 ```
 
-## 2. Start the server & dashboard (your PC only)
+Start the server:
+
 ```bash
-telemetry-server --port 8765 --data-dir server_data
+python -m telemetry.gateway --port 8765 --data-dir server_data
 ```
-It prints an **API key** (saved in `server_data/api_key.txt`) and your agent command. Find your PC's IP
-(`ipconfig` / `ip addr`), e.g. `192.168.1.10`. Allow inbound TCP 8765 in your firewall.
-- **Monitoring Dashboard**: `http://localhost:8765/` (interactive live charts, device metrics, fleet overview, dark/light mode).
-- **Protected API access**: Enter the API key in the UI header to authorize telemetry streams.
 
-## 3. Start an agent (every PC, including yours)
+Open `http://localhost:8765/`, choose **Create account**, and save the recovery codes. The administrator key is saved in `server_data/api_key.txt`; keep it private.
+
+Add a device: in the dashboard open **Account**, create a device key (shown once), and run the command it displays on the computer to monitor:
+
 ```bash
-telemetry-agent --server http://192.168.1.10:8765 --key <API_KEY> --device-id aviral-pc
+telemetry-agent --server http://localhost:8765 --key <DEVICE_KEY> --device-id my-laptop
 ```
-Use a **unique `--device-id`** per machine. Let it run 24/7 for the whole collection period.
-If the server is unreachable (laptop asleep, other network) samples are spooled in
-`~/.telemetry-agent/` and delivered automatically when it comes back.
 
-- **Opt-in Keep Awake (`--keep-awake`)**: On Windows, pass `--keep-awake` to prevent Modern Standby/sleep while sampling on AC power using Windows `SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)` without modifying global system power plans.
-- **Sleep Marker Logging**: If the system suspends, upon resume the agent automatically detects monotonic drift (>60s) and writes a structured `gap_marker` into the spool so the downstream pipeline distinguishes machine sleep from process crashes.
-- **Background Supervision**: Run detached using PowerShell scripts in `server_data/` (`run_agent.ps1`, `watchdog.ps1`) or Windows Task Scheduler "At log on".
+Give every computer its own `--device-id`. If the server cannot be reached (laptop asleep, different network), samples wait in `~/.telemetry-agent/` and are delivered when it returns.
 
+- `--keep-awake` (Windows, opt-in) stops Modern Standby and sleep while sampling on AC power, without changing the power plan.
+- When the computer resumes from sleep the agent writes a `gap_marker`, so a sleep is never mistaken for a crash.
+- To run in the background, use Windows Task Scheduler ("At log on") with the agent command, or the windowless supervisor: `python -m telemetry.watchdog` keeps the server, agent, monitor and samplers running (`python -m telemetry.watchdog run agent` runs a single job).
 
-## 4. Get the dataset
+Export the stored samples (by default from `server_data/telemetry.db`; pass `--db server_data/users/<id>/telemetry.db` for one account's data, or use the export in **Settings**):
+
 ```bash
-telemetry-export --out dataset_raw.csv                       # raw 15 s rows, all devices
-telemetry-export --out dataset_5min.parquet --resample 5min  # resampled for TSA (needs pyarrow)
-telemetry-export --out one.csv --device aviral-pc --since 2026-10-10
+telemetry-export --out samples.csv                         # raw 15 s rows, all devices
+telemetry-export --out samples_5min.parquet --resample 5min  # needs pyarrow
+telemetry-export --out one.csv --device my-laptop --since 2026-10-10
 ```
-Wide format: one row per `(device_id, ts)`, one column per metric. With `--resample`, `*_delta`
-columns are summed, others averaged; `n_samples == 0` marks a gap (NaN, never a fake zero).
 
-## Metrics collected (Telegraf equivalents)
-`cpu.*` (total/per-core min-max, user/system/idle/iowait, freq, ctx switches, interrupts, load avg) ·
-`mem.*`, `swap.*` · `disk.*` (usage) · `diskio.*` (bytes/ops/time deltas) · `net.*` (bytes/packets/errors/drops deltas) ·
-`conn.*` (TCP-state counts, UDP count, unique remote hosts — **count only**) · `proc.*` (counts by status, threads) ·
-`sys.*` (uptime, users, battery, temperature, fans — NaN where the OS doesn't expose them).
+The output has one row per `(device_id, ts)` and one column per metric. With `--resample`, `*_delta` columns are summed and other columns averaged; `n_samples == 0` marks a gap (empty, never a fake zero).
 
-**Never collected:** process names, command lines, IP addresses/ports, URLs, file names, window titles, keystrokes.
+## Second device setup
 
-This list is the **telemetry agent only**. The separate, opt-in security sampler (below) collects more, but only after the person presses *Allow* for that device.
+By default the server listens on `127.0.0.1` only. To collect from another computer on the same network:
 
-## Security part (opt-in, Habitus)
-Detects *indicators* (never verdicts) of ransomware-like file activity, weak Windows protection, suspicious start-up and network behaviour, and groups them into incidents with **severity and confidence shown separately**. Nothing is collected before consent; the server judges everything; no free text is stored; there is no remote shell.
+1. Create a certificate once: `python tools/make_cert.py <server IP or name>` (it writes `server_data/tls/cert.pem` and `key.pem`).
+2. Start the server on all interfaces:
+   ```bash
+   python -m telemetry.gateway --host 0.0.0.0 --port 8765 --data-dir server_data
+   ```
+   A non-loopback bind is served over HTTPS on port 8766 (plain HTTP stays on `127.0.0.1`), and the server refuses to bind without a certificate.
+3. Allow inbound TCP 8766 in the server's firewall (PowerShell as Administrator):
+   ```powershell
+   New-NetFirewallRule -DisplayName "Habitus HTTPS 8766" -Direction Inbound -LocalPort 8766 -Protocol TCP -Action Allow
+   ```
+4. On the other computer, trust the certificate (`REQUESTS_CA_BUNDLE=<path to cert.pem>`) and start the agent:
+   ```bash
+   telemetry-agent --server https://<server IP>:8766 --key <DEVICE_KEY> --device-id laptop-2
+   ```
+
+Do not expose the server to the internet without a reverse proxy that provides a real certificate; [DEPLOY.md](DEPLOY.md) describes the supported public setup (Docker, Caddy and automatic HTTPS).
+
+## Security and privacy
+
+The security part is opt-in per device. Nothing is collected before the person presses *Allow*; the server judges everything; no free text is stored; there is no remote shell. The agent never collects window titles, web addresses, file names or contents, keystrokes, screenshots or command lines. [docs/PRIVACY.md](docs/PRIVACY.md) states exactly what leaves the laptop and how long it is kept.
+
+```bash
+python -m telemetry.security_sampler --device-id my-laptop --dry-run   # shows what would be sent; sends nothing
+python tools/ransomware_synthetic_test.py                              # safe synthetic file-activity self-test (temp folder only)
+python tools/measure_security_overhead.py --seconds 180                # sampler CPU and memory on this machine
+python tools/secret_scan.py                                            # committed secrets, including history (never prints a whole secret)
+```
+
+Run the sampler as administrator to read the Security log, Firewall log, BitLocker and TPM; without it those items show as *needs administrator*, never as healthy. After updating the code on a machine that already runs Habitus, restart its background services, because a process started before the update keeps the old code. A changed privacy notice pauses collection until the person presses *Allow* again.
+
+## Deployment
+
+[DEPLOY.md](DEPLOY.md) covers a public server (Docker Compose with Caddy and automatic HTTPS) and a private network. [docs/PREDEPLOY_HARDENING.md](docs/PREDEPLOY_HARDENING.md) records the pre-deployment review, the open items and the current verdict. [docs/LEGAL_REVIEW_BRIEF.md](docs/LEGAL_REVIEW_BRIEF.md) is the hand-over for a lawyer reviewing the privacy notices.
+
+## API
+
+Requests use a session cookie from the dashboard, or an `X-API-Key` header.
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/devices` | Device metadata, sample counts, first and last seen |
+| `GET /api/telemetry/latest?device=<id>` | Latest readings for one device |
+| `GET /api/telemetry/series?device=<id>&metrics=...&range=...` | Down-sampled series for charts |
+| `GET /api/export.csv` | Filtered CSV export (capped at 200,000 rows unless `limit` is given) |
+| `POST /api/events` | Labels a time range, for example a staged download |
+
+```bash
+curl -X POST http://localhost:8765/api/events -H "X-API-Key: <KEY>" -H "Content-Type: application/json" \
+  -d '{"device_id":"my-laptop","name":"big-download","label":"legit","start_ts":"2026-10-10T09:00:00+00:00","end_ts":"2026-10-10T09:20:00+00:00"}'
+```
+
+Timestamps are UTC.
+
+## Development and tests
+
+```bash
+pip install -e ".[all,dev]" nbformat scikit-learn
+python -m pytest -q tests acceptance_v5 acceptance_v6      # what the Linux CI job runs
+python -m pytest -q                                        # the whole suite (Windows is the supported platform)
+cd frontend && npm run lint && npm run build               # dashboard checks
+```
+
+| Folder | Contents |
+|---|---|
+| `tests/` | Unit and integration tests for the gateway, accounts, monitor, agent, security and deployment files |
+| `acceptance/`, `acceptance_v2/` to `acceptance_v4/` | Acceptance suites from successive review rounds: data pipeline, API contracts, documentation honesty, dashboard source rules |
+| `acceptance_v5/` | Acceptance tests for the triage engine. **Hash-frozen**: see below |
+| `acceptance_v6/` | Live collectors, self-test tooling, run-book accuracy and the dashboard server |
+
+These are test suites, not sample data, and the continuous-integration workflow runs them. Seventeen files (the triage engine, its design note, its configuration and the `acceptance_v5` tests) are pinned by hash in `acceptance_v5/FROZEN_SHA256.txt`. Changing one needs an entry in [AMENDMENTS.md](AMENDMENTS.md) and an updated hash; `python tools/verify_triage_freeze.py HEAD` must report `ok=17`. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for changes.
+
+## Documentation
 
 | Read this | For |
 |---|---|
-| [docs/THREAT_COVERAGE.md](docs/THREAT_COVERAGE.md) | what is covered, partly covered, or not covered (generated from `src/telemetry/threat_coverage.yaml`; a test fails if they drift) |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | components and data flow |
-| [docs/EVENT_SOURCES.md](docs/EVENT_SOURCES.md) | which Windows logs are read, what needs administrator rights, how "could not look" is shown |
+| [docs/THREAT_COVERAGE.md](docs/THREAT_COVERAGE.md) | what is covered, partly covered, or not covered (generated from `src/telemetry/threat_coverage.yaml`; a test fails if they drift) |
+| [docs/EVENT_SOURCES.md](docs/EVENT_SOURCES.md) | which Windows logs are read, what needs administrator rights |
 | [docs/RANSOMWARE_INDICATORS.md](docs/RANSOMWARE_INDICATORS.md) | what is measured, thresholds, measured results, limits |
 | [docs/RESPONSE_POLICY.md](docs/RESPONSE_POLICY.md) | the few controlled actions, who approves, what is refused |
-| [docs/PRIVACY.md](docs/PRIVACY.md) | exactly what leaves the laptop and for how long it is kept |
-
-```bash
-python -m telemetry.security_sampler --device-id my-laptop --dry-run   # show what would be sent; sends nothing
-python tools/ransomware_synthetic_test.py          # safe synthetic file-activity self-test (temp folder only)
-python tools/measure_security_overhead.py --seconds 180   # sampler CPU and memory on this machine
-python tools/secret_scan.py                        # committed secrets, including git history (never prints a whole secret)
-python tools/container_security_probe.py --base http://127.0.0.1:8899 --container habitus-probe   # security flow inside the Docker image
-```
-
-After updating the code on a machine that already runs Habitus, restart its background services (stop the `telemetry.watchdog` processes and run `server_data\start_background_services.ps1`): a server or sampler started before the update keeps the old code, so new Security tabs answer "Not found" until it restarts. A changed privacy notice pauses collection until you press *Allow* again. To build the Resource anomalies history from samples saved before the monitor ran spike detection, run `python -m telemetry.backfill --data-dir server_data` once (it replays the detector over the saved samples, raises no alerts, and does nothing if it already ran).
-Run the sampler as administrator to unlock the Security log, Firewall log, BitLocker and TPM; without it those show as *needs administrator*, never as healthy.
-
-## Observability Dashboard (Built-in)
-The central server serves a rich, responsive observability dashboard at `http://localhost:8765/`:
-- **Fleet Overview**: Online/offline device statuses, coverage durations, and fleet-wide metric summaries.
-- **Interactive Metric Charts**: Time-series graphs for CPU (total/per-core/load), Memory, Disk I/O, Network Throughput, and Socket Connection States.
-- **Time Controls**: Filter by range (`15m`, `1h`, `6h`, `24h`, `7d`) with real-time 15-second polling.
-- **Data Integrity**: Missing data rendered as visible gaps (never fake zeroes); deltas converted accurately to rates.
-- **Themes**: Native light and dark themes with accessible contrast and responsive layouts.
-
-### Dashboard & Telemetry API Endpoints
-- `GET /`: Observability dashboard UI (HTML/CSS/JS).
-- `GET /api/devices`: Fleet device metadata, sample counts, first/last seen (requires `X-API-Key`).
-- `GET /api/telemetry/latest?device=<id>`: Latest instantaneous gauges for a machine (requires `X-API-Key`).
-- `GET /api/telemetry/series?device=<id>&metrics=...&range=...`: Downsampled time-series for charting (requires `X-API-Key`).
-- `GET /api/export.csv`: Filtered wide CSV dataset dump (requires `X-API-Key`).
-- `POST /api/events`: Ground-truth staged event labeling (requires `X-API-Key`).
-
-## Labelling staged events (needed for evaluation)
-```bash
-curl -X POST http://localhost:8765/api/events -H "X-API-Key: <KEY>" -H "Content-Type: application/json" \
-  -d '{"device_id":"aviral-pc","name":"big-download","label":"legit","start_ts":"2026-10-10T09:00:00+00:00","end_ts":"2026-10-10T09:20:00+00:00"}'
-```
-(Timestamps are UTC.) Stored in the `events` table of the same database.
-
-## Second device setup (Connecting an additional machine)
-
-By default, the telemetry server binds to `127.0.0.1` for local-only safety. To collect telemetry from a second physical laptop on the local network:
-
-1. **Start the server bound to `0.0.0.0`**:
-   ```bash
-   python -m telemetry.server --host 0.0.0.0 --port 8765 --data-dir server_data
-   ```
-   Or using the PowerShell runner:
-   ```powershell
-   .\server_data\run_server.ps1 -BindHost "0.0.0.0"
-   ```
-
-2. **Open the firewall port on the host PC (PowerShell as Administrator)**:
-   ```powershell
-   New-NetFirewallRule -DisplayName "Habitus Server Port 8765" -Direction Inbound -LocalPort 8765 -Protocol TCP -Action Allow
-   ```
-
-3. **Start the agent on the second laptop**:
-   ```bash
-   python -m telemetry.agent --server http://<HOST-PC-IP>:8765 --key <API_KEY> --device-id laptop-secondary --interval 15
-   ```
-
-**Security Warning**: Transport communications are unencrypted plain HTTP. Protect your API key, ensure inbound traffic is strictly restricted to your private local network or VPN, and never expose port 8765 to the public internet.
+| [docs/PRIVACY.md](docs/PRIVACY.md) | what leaves the laptop and for how long it is kept |
+| [docs/LIMITATIONS_AND_HARDENING.md](docs/LIMITATIONS_AND_HARDENING.md) | known limits and blind spots |
+| [MULTIUSER.md](MULTIUSER.md) | accounts, sessions, device keys and per-user data |
+| [LIVE_RUNBOOK.md](LIVE_RUNBOOK.md) | running and checking the live process and connection collectors |
+| [AUDIT_REPORT.md](AUDIT_REPORT.md), [docs/PREDEPLOY_HARDENING.md](docs/PREDEPLOY_HARDENING.md) | audit rounds, scorecard, release-blocker register |
 
 ## Known limits
-- Single device operation is currently active; cross-device peer-corroboration remains untested across multiple physical laptops.
-- Agents must reach your PC over the network (same Wi-Fi/LAN). Different networks -> use a VPN overlay such as Tailscale and point `--server` at its IP.
-- macOS: `conn.*` is NaN unless the agent runs with sudo. Windows: run once as admin if `conn.*` is NaN.
-- Transport is plain HTTP + API key: fine on a trusted LAN/VPN, not for the open internet.
-- Only people who have agreed to it should run the agent on their laptop.
 
+- Windows is the supported platform for the security features. On macOS, `conn.*` metrics are empty unless the agent runs with `sudo`; on Windows, run once as administrator if they are empty.
+- Cross-device comparison has not been tested across several physical laptops.
+- Agents must reach the server over the network. Across different networks, use a VPN such as Tailscale and point `--server` at its address.
+- Only people who have agreed to it should run the agent on their computer.

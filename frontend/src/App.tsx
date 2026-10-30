@@ -20,7 +20,6 @@ const DeviceExplorer = lazy(() => import('./components/device/DeviceExplorer').t
 const TimelineView = lazy(() => import('./components/views/TimelineView').then((m) => ({ default: m.TimelineView })));
 const EventsView = lazy(() => import('./components/views/EventsView').then((m) => ({ default: m.EventsView })));
 const TelemetryExplorer = lazy(() => import('./components/views/TelemetryExplorer').then((m) => ({ default: m.TelemetryExplorer })));
-const AnomalyAnalytics = lazy(() => import('./components/views/AnomalyAnalytics').then((m) => ({ default: m.AnomalyAnalytics })));
 const SettingsView = lazy(() => import('./components/views/SettingsView').then((m) => ({ default: m.SettingsView })));
 const LogsView = lazy(() => import('./components/views/LogsView').then((m) => ({ default: m.LogsView })));
 const AuthView = lazy(() => import('./components/views/AuthView').then((m) => ({ default: m.AuthView })));
@@ -75,7 +74,6 @@ export const AppContent: React.FC = () => {
         {currentView === 'timeline' && <TimelineView />}
         {currentView === 'events' && <EventsView />}
         {currentView === 'metrics' && <TelemetryExplorer />}
-        {currentView === 'analytics' && <AnomalyAnalytics />}
         {currentView === 'logs' && <LogsView />}
         {currentView === 'settings' && <SettingsView />}
         {currentView === 'auth' && <AuthView />}

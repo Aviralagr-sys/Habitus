@@ -79,7 +79,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ currentView, onSelectView 
     { id: 'metrics', label: 'Metrics' },
     { id: 'timeline', label: 'Timeline' },
     { id: 'logs', label: 'Logs' },
-    { id: 'analytics', label: 'Anomaly analytics' },
     { id: 'events', label: 'Events & labels' },
     { id: 'settings', label: 'Settings' },
     { id: 'auth', label: 'Account' },

@@ -334,7 +334,7 @@ export const AuthView: React.FC = () => {
                     type="text"
                     value={peerUsername}
                     onChange={(e) => setPeerUsername(e.target.value)}
-                    placeholder="e.g. dev-aviral"
+                    placeholder="e.g. work-laptop"
                     className="w-full px-4 py-2.5 rounded-2xl border border-[var(--ln)] bg-[var(--bg)]/80 text-[var(--tx)] text-xs placeholder:text-[var(--mu)] focus:outline-none focus:border-[var(--vio)]"
                     required
                   />

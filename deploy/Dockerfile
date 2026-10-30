@@ -1,4 +1,4 @@
-# Build:  docker build -f deploy/Dockerfile -t chronosops .
+# Build:  docker build -f deploy/Dockerfile -t habitus .
 FROM node:22-slim AS web
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./

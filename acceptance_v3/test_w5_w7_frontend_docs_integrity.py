@@ -1,7 +1,7 @@
 """
 acceptance_v3/test_w5_w7_frontend_docs_integrity.py — Frontend charts, severity tiers, and limitations docs tests.
 Verifies W5, W7:
-  - Frontend components represent severity tiers ('log', 'investigate', 'alert'), two-panel layout, threshold line.
+  - (The frontend source check for the removed Anomaly analytics page was dropped with the page; see AMENDMENTS.md, Amendment 11.)
   - LIMITATIONS doc and README disclose:
       * severity tiers (inbound-only = investigate)
       * fallback-state unusable for alerts
@@ -26,18 +26,6 @@ FORBIDDEN_WORDS = [
     "comprehensive",
     "military",
 ]
-
-
-def test_w5_frontend_chart_and_tier_components():
-    """Verifies frontend Anomaly Analytics components render tiers and two-panel layout."""
-    analytics_path = Path("frontend/src/components/views/AnomalyAnalytics.tsx")
-    assert analytics_path.exists(), "AnomalyAnalytics.tsx missing"
-    content = analytics_path.read_text(encoding="utf-8")
-
-    assert "investigate" in content.lower(), "Missing 'investigate' tier in frontend"
-    assert "alert" in content.lower(), "Missing 'alert' tier in frontend"
-    assert "log" in content.lower(), "Missing 'log' tier in frontend"
-    assert "5-min" in content or "5-minute" in content or "bin" in content, "Missing bin size indicator in subtitle"
 
 
 def test_w7_docs_honesty_and_disclosures():

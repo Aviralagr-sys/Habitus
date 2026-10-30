@@ -1,32 +1,22 @@
-# React + TypeScript + Vite
+# Habitus dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The web dashboard: React, TypeScript, Vite, Tailwind CSS, ECharts and Three.js. The Habitus server (`python -m telemetry.gateway`) serves the built files from `frontend/dist`, so production needs only the build.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm ci               # install exactly what package-lock.json lists
+npm run dev          # development server with hot reload (proxy the API to a running Habitus server)
+npm run build        # type-check (tsc -b) and build to dist/
+npm run lint         # oxlint (the acceptance tests also run it with --deny-warnings)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Layout:
+
+| Path | Contents |
+|---|---|
+| `src/components/views/` | one file per page (Command centre, Overview, Alerts, Activity, Security, Metrics, Timeline, Logs, Settings, Account) |
+| `src/components/` | shared pieces: layout, common controls, device and security widgets |
+| `src/context/`, `src/hooks/` | session, theme and telemetry state |
+| `src/services/api.ts` | every call to the server; failed requests surface as errors, never as empty data |
+| `static/`, `serve.py` | a small dependency-free fallback page and its local static server, covered by the acceptance tests |
+
+The dashboard shows times in the viewer's local time zone, draws missing data as gaps, and treats a failed request as an error rather than as "nothing found".

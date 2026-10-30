@@ -102,7 +102,7 @@ If the repository will be published, the cheaper and safer route is to publish a
 | Lockouts | per 15 minutes: 5 failures for one account from one address, 30 for one account from anywhere, 30 from one address | `tests/test_hardening_security.py`, `tests/test_multiuser.py`, `test_with_proxy_trust_one_visitors_failures_do_not_lock_out_another` |
 
 ### 4.2 Not covered (stated, not assumed)
-Browser-level CORS is not configured at all, which is the safe default (the SPA is same-origin through Vercel's `/api` rewrite). Dependency scans: `pip-audit -r deploy/requirements.lock` and `npm audit --omit=dev` both reported no known vulnerabilities on 2026-10-28; they only know what their databases know. The privacy notice has not had legal review. The Docker image was rebuilt from the committed tree and probed locally (section 6); the full compose stack with Caddy and TLS has not been run (C-4).
+Browser-level CORS is not configured at all, which is the safe default (the SPA is same-origin through Vercel's `/api` rewrite). Dependency scans: `pip-audit -r deploy/requirements.lock` and `npm audit --omit=dev` both reported no known vulnerabilities on 2026-10-28; they only know what their databases know. The privacy notice has not had legal review. The Docker image was rebuilt from the committed tree and probed locally (section 6); the full compose stack ran on the laptop on 2026-10-30 (C-4, section 4.3); a real certificate from a public CA and the live host are still untested.
 
 ### 4.3 Proxy trust: what the compose file does and why
 Behind Caddy the app sees the proxy's private address as its peer. uvicorn trusts `X-Forwarded-*` only from `127.0.0.1` unless told otherwise, so (measured) the session cookie lost `Secure` and `__Host-`, and all visitors shared one address, which means 31 failed sign-ins from one stranger locked out everyone.
@@ -111,9 +111,15 @@ Behind Caddy the app sees the proxy's private address as its peer. uvicorn trust
 
 Measured here: the official Caddy 2.8.4 binary, run locally with the same `reverse_proxy` block as `deploy/Caddyfile` in front of a small uvicorn app, **replaced** a client-supplied `X-Forwarded-For` and `X-Forwarded-Proto` (the app saw the real peer and `http` even when it trusted every proxy header). So a client cannot forge its address or the scheme through Caddy.
 
-Two things this cannot check from here, so they are conditions in section 5:
+**Measured on the full compose stack, 2026-10-30** (Docker 29.8, Caddy v2.11.7 as resolved by `caddy:2`, project `habitus_c4` on ports 18080 and 18443, `DOMAIN=localhost` so Caddy used its own local CA; the stack and its volumes were removed afterwards):
+- a failed sign-in sent with `X-Forwarded-For: 6.6.6.6` and `X-Forwarded-Proto: http` was recorded with the Docker gateway address (`172.18.0.1`), never `6.6.6.6`, and a sign-up through the same path set `__Host-chronos_sid` with `Secure`, `HttpOnly`, `SameSite=Strict`;
+- TLS 1.3; HTTP on the plain port answers 308 to HTTPS; a 7 MB body is refused with 413 by Caddy; gzip is applied; the CSP, `X-Frame-Options`, `Referrer-Policy` and `nosniff` headers reach the browser;
+- only Caddy publishes ports (`app` and `monitor` show only `8765/tcp` inside the network); the app runs as uid 10001; the account database survives `docker compose restart app`;
+- two defects found and fixed: `Strict-Transport-Security` was sent twice (the app sends it on HTTPS and the Caddyfile added it again; the Caddyfile line is removed), and the monitor raised `unable to open database file` on every pass until the first agent reported (it now idles, and skips the analytics rebuild, until `telemetry.db` exists). `compose up --build` also prints a harmless `pull access denied for habitus` for the locally built image (the image is built here, not pulled).
+
+Two things this still cannot check from here, so they are conditions in section 5:
 - The same check on the live host and Docker network (the version there is whatever `caddy:2` resolves to). Once: `curl -H "X-Forwarded-For: 6.6.6.6" https://<domain>/api/health`, then confirm in the audit log that the recorded address is yours, not `6.6.6.6`.
-- The Vercel path. If the browser reaches the backend through Vercel's `/api` rewrite, Caddy sees Vercel's egress address, so the per-address lockout counts all visitors together again. Either let Caddy trust Vercel (`trusted_proxies` in the Caddyfile, with Vercel's published ranges) or accept that the per-account lockouts (5 from one address, 30 from anywhere, per 15 minutes) are what protect each user.
+- The Vercel path. If the browser reaches the backend through Vercel's `/api` rewrite, Caddy sees Vercel's egress address, so the per-address lockout counts all visitors together again. Vercel forwards the visitor's address (`X-Forwarded-For`, `X-Real-IP`) but publishes no address ranges, so Caddy cannot be told which peers to trust (the earlier suggestion to add "Vercel's published ranges" to `trusted_proxies` was wrong and is withdrawn). Consequences while this path is used: one person can lock everyone out of signing in (30 failures per address in 15 minutes), the sign-up cap of 5 per hour is shared, and logged addresses are Vercel's. The per-account lockouts (5 from one address, 30 from anywhere, per 15 minutes) still protect each password. The sound fix, not built or tested yet: Vercel attaches a secret request header (`routes` transform, see Vercel's "Restricting your origin to Vercel traffic"), and the gateway believes `X-Real-IP` only when that header matches; it needs a test on a real Vercel deployment. Also: the backend already sends `Cache-Control: no-store` on every API reply, and `vercel.json` now also sets `x-vercel-enable-rewrite-caching: 0` for `/api`, because Vercel's CDN honours upstream cache headers on external rewrites by default for projects created after 2026-04-06.
 
 ## 5. Release-blocker register
 
@@ -142,9 +148,9 @@ Severity: P0 critical, P1 high, P2 meaningful but not blocking, P3 improvement. 
 ### Conditions before the next stage (these are what "conditionally" means)
 - **C-1** Settle the old key (2.4 step 1 and 2) and the history question (2.5) before any push or upload.
 - **C-2** Done 2026-10-30: the workflow is installed in the private GitHub repository and hosted run #11 is green. The GitHub copy and `ci/github-ci.yml` must stay identical.
-- **C-3** On the real host: repeat the `X-Forwarded-For` check (4.3), decide the Vercel question, and run `python deploy/preflight.py`.
-- **C-4** Run the container checks through the full compose stack (Caddy, TLS, the private network) on the real host. The image alone was rebuilt and probed locally; Caddy was tested only as a local binary (4.3).
-- **C-5** Legal review of the privacy notice, SMTP and TLS exercised on a real host (unchanged from the audit report).
+- **C-3** Partly done 2026-10-30. The `X-Forwarded-For` and `X-Forwarded-Proto` check passed on the real compose stack (4.3). Vercel: the owner chose Vercel for the dashboard and Docker for the backend (`DEPLOY_VERCEL.md`). That path works but has the shared-address limit described in 4.3, and the Hobby plan's request quota and non-commercial restriction. `DEPLOY.md` path A (one host, no Vercel) avoids both; `deploy/preflight.py` does not demand `vercel.json` in that case. Still to do on the real host, once: `curl -H "X-Forwarded-For: 6.6.6.6" https://<domain>/api/health` and confirm in `audit_log` that the recorded address is yours; run `python deploy/preflight.py` with the real `deploy/.env`.
+- **C-4** Mostly done 2026-10-30: the full stack (app, monitor, Caddy, private network, volumes) was run and probed on the laptop (4.3) and two defects were fixed. Still to do on the real host: Caddy obtaining and renewing a real certificate (needs public DNS and ports 80 and 443).
+- **C-5** Prepared 2026-10-30, not done. `docs/LEGAL_REVIEW_BRIEF.md` is the hand-over for the lawyer. Checking the notice against the code found and fixed: IP addresses were logged and outlived account deletion without being disclosed (sign-up notice is now version 3), the export left those logs out, and e-mailed resets did not verify the mail server's certificate (`tests/test_smtp_tls.py`). Still to do: the lawyer's review, and one real reset e-mail through the chosen provider with TLS.
 
 ## 6. Verification results
 
@@ -194,11 +200,11 @@ Why not `BLOCKED`: there is no open P0, and every defect that could be demonstra
 Why not `READY FOR NEXT VALIDATION STAGE`: four things are not done and cannot be done from here (C-2 is now done).
 1. **C-1** the old key and the history question are the owner's to settle, and must be settled before any push;
 2. ~~**C-2** the CI workflow is not installed and has never run on GitHub;~~ done 2026-10-30;
-3. **C-3** the proxy and Vercel behaviour has not been checked on the real host;
-4. **C-4** the full compose stack (Caddy, TLS) has not been run;
-5. **C-5** the privacy notice has not had legal review, and SMTP and TLS have not been exercised on a real host.
+3. **C-3** the proxy check has not been repeated on the real host (the Vercel path has the shared-address limit in 4.3 until the secret-header fix is built and tested on a real Vercel deployment);
+4. **C-4** Caddy has not obtained a real certificate on the real host (the rest of the compose stack was run);
+5. **C-5** the privacy notice has not had legal review, and a real mail provider has not been tried.
 
-Owner answers, 2026-10-29: the old admin key was never put on Vercel (nothing else was asked about; no Cloudflare tunnel or server was named), and the publishing route is a fresh repository from `git archive HEAD`, not a history rewrite. C-1 is therefore settled apart from the real-host check in C-3. Sign-up was also opened (invite optional, name and phone asked, 5 accounts per address per hour, `TELEMETRY_REQUIRE_INVITE=1` to close it); the privacy notice is now version 2 and a lawyer should review it before strangers sign up (C-5).
+Owner answers, 2026-10-29: the old admin key was never put on Vercel (nothing else was asked about; no Cloudflare tunnel or server was named), and the publishing route is a fresh repository from `git archive HEAD`, not a history rewrite. C-1 is therefore settled apart from the real-host check in C-3. Sign-up was also opened (invite optional, name and phone asked, 5 accounts per address per hour, `TELEMETRY_REQUIRE_INVITE=1` to close it); the sign-up notice is now version 3 (it also says that IP addresses are logged) and a lawyer should review it before strangers sign up (C-5).
 
 Open items that are accepted, not fixed: R-07 and R-14 (defects inside protected files, guarded in the gateway, fixable only through an amendment), R-13, R-15, R-16, R-17.
 

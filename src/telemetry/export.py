@@ -3,7 +3,7 @@ export.py — turn the central database into an analysis-ready dataset.
 
     telemetry-export --db server_data/telemetry.db --out dataset.csv
     telemetry-export --db server_data/telemetry.db --out dataset.parquet --resample 5min
-    telemetry-export --db server_data/telemetry.db --out d1.csv --device laptop-aviral --since 2026-10-10
+    telemetry-export --db server_data/telemetry.db --out d1.csv --device my-laptop --since 2026-10-10
 
 Output is WIDE: one row per (device_id, ts), one column per metric
 (e.g. cpu.percent_total, net.bytes_sent_delta, conn.established ...).

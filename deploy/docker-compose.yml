@@ -3,7 +3,7 @@
 services:
   app:
     build: { context: .., dockerfile: deploy/Dockerfile }
-    image: chronosops:latest
+    image: habitus:latest
     restart: unless-stopped
     env_file: .env
     command: ["python", "-m", "telemetry.gateway", "--host", "0.0.0.0", "--port", "8765", "--data-dir", "/data", "--behind-proxy"]
@@ -16,7 +16,7 @@ services:
     volumes: ["chronos-data:/data"]      # no ports are published: only Caddy can reach the app
     networks: [internal]
   monitor:                              # alerts, per-user analytics and the 90-day cleanup
-    image: chronosops:latest
+    image: habitus:latest
     restart: unless-stopped
     depends_on: [app]
     command: ["python", "-m", "telemetry.monitor", "--db", "/data/telemetry.db", "--context-db", "/data/telemetry_context.db",

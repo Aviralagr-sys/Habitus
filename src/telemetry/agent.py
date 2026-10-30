@@ -4,7 +4,7 @@ seconds, stores each sample in a local spool (SQLite) first, then ships batches
 to the central server. If the server/PC is unreachable the spool keeps filling
 and is drained later — no data loss when laptops sleep or leave the network.
 
-    telemetry-agent --server http://192.168.1.10:8765 --key <API_KEY> --device-id laptop-aviral
+    telemetry-agent --server http://192.168.1.10:8765 --key <API_KEY> --device-id my-laptop
     telemetry-agent --local-only          # collect to local spool only
 """
 

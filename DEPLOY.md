@@ -12,7 +12,7 @@ Two supported ways. Pick one.
 6. Open `https://<your domain>`, choose **Create account**, give your name (and optionally phone), paste the invite if you have one (it is optional unless `TELEMETRY_REQUIRE_INVITE=1`), save the recovery codes. Only an account made with the owner invite from step 5 shares the original data.
 7. The `monitor` service in the same compose file runs alerts, per-user analytics and the 90-day cleanup. Check it: `docker compose ... logs monitor`.
 
-## B. Your own network (what runs on this laptop today)
+## B. A private network
 `python tools/make_cert.py <LAN IP or name>`, set `bind_host` to `0.0.0.0` in `server_data/services.json`; HTTPS is served on port 8766
 (plain HTTP stays on 127.0.0.1 for the local jobs). Self-signed: install `cert.pem` on each computer, and set `REQUESTS_CA_BUNDLE`
 to it for agents.
@@ -27,5 +27,5 @@ to it for agents.
 * **Update:** `git pull && docker compose ... up -d --build` (data is untouched).
 * **Admin:** sign in with the admin key on the key page to invite people and disable accounts. Everything the admin does is in the audit log.
 * **Disk:** each user is capped at `TELEMETRY_USER_QUOTA_MB`; samples older than 90 days are deleted daily.
-* **Privacy notice v3:** people who accepted an earlier version are asked to accept again at their next sign-in (it now describes the optional response actions, sealed evidence and every retention period).
+* **Privacy notices:** the sign-up notice (v3: also says IP addresses are logged and kept after deletion) and the security notice (v3: the optional response actions, sealed evidence and every retention period). People who accepted an earlier version are asked again at their next sign-in. `docs/LEGAL_REVIEW_BRIEF.md` is the hand-over for the lawyer.
 * **Before real users:** have a lawyer review the privacy notice (Settings text in `gateway.py`, `NOTICE`), publish contact details for data requests, and decide who may hold the admin key. Whoever controls the server can read every user's data files; say so to your users (the notice does) or encrypt the disk.

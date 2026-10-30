@@ -10,7 +10,6 @@ export type DashboardView =
   | 'timeline'
   | 'events'
   | 'metrics'
-  | 'analytics'
   | 'logs'
   | 'settings'
   | 'auth'
@@ -26,7 +25,6 @@ export const VIEW_IDS: readonly DashboardView[] = [
   'timeline',
   'events',
   'metrics',
-  'analytics',
   'logs',
   'settings',
   'auth',

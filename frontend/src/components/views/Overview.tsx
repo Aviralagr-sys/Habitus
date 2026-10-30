@@ -346,9 +346,6 @@ export const Overview: React.FC<OverviewProps> = ({ onNavigate }) => {
                 </dd>
               </div>
             </dl>
-            <button type="button" onClick={() => onNavigate('analytics')} className="mt-3 text-sm text-[var(--mu)] hover:text-[var(--tx)] cursor-pointer bg-transparent border-none p-0">
-              Anomaly analytics →
-            </button>
           </section>
         </aside>
       </div>

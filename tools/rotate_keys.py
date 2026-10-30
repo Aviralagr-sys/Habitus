@@ -1,7 +1,7 @@
 """Rotate the admin API key and give this laptop's agent and samplers their own per-device key.
 
 Run with the server STOPPED (server_data/apply_security_update.ps1 does this for you):
-    python tools/rotate_keys.py --data-dir server_data --device-id laptop-aviral
+    python tools/rotate_keys.py --data-dir server_data --device-id my-laptop
 
 - server_data/api_key.txt     gets a new admin key (the website and admin tools use it; agents no longer do)
 - server_data/device_key.txt  gets a key that can only send data for --device-id; it cannot read anything,

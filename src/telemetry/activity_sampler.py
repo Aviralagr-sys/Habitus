@@ -9,7 +9,7 @@ only to flag a program running out of Temp/Downloads (a disguise); the path is d
 It does not touch any process until the dashboard says the person pressed Allow, and it asks again every
 cycle, so pressing "Turn off" stops it within one interval. Nothing is written to local disk.
 
-Run:  python -m telemetry.activity_sampler --server http://localhost:8765 --key-file server_data/api_key.txt --device-id laptop-aviral
+Run:  python -m telemetry.activity_sampler --server http://localhost:8765 --key-file server_data/api_key.txt --device-id my-laptop
 """
 
 from __future__ import annotations

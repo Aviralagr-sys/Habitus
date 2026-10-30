@@ -287,3 +287,21 @@ Measured on 999,000 samples: `/api/devices` took 0.26-0.31 s and `/api/settings`
 
 ### Residual risk
 The readiness bin count on a table large enough to need the reuse can lag by up to 30 s. A script that relied on an unlimited export now gets at most 200,000 rows unless it passes `limit`, and can detect truncation from the header.
+
+## Amendment 11: The Anomaly analytics page is removed from the dashboard
+
+Date: 2026-10-30  
+Author: Engineering (owner's request)  
+Status: Applied; revert with `git revert` of the commit that carries it
+
+### Reason
+The owner asked for the Anomaly analytics page (view id `analytics`) to be removed from the website. Spike alerts, the Security section *Resource anomalies* and the Overview status rows remain.
+
+### Exact change
+- `frontend/src/components/views/AnomalyAnalytics.tsx` deleted; its route, menu entry, the Command centre and Overview links and the `analytics` view id are removed. The Command centre *Spike detector* tile now opens Alerts.
+- The server API (`/api/analytics/*`) and the daily-pattern model are unchanged; only the page is gone.
+- Tests that read the page's source are removed because the page no longer exists, not because they failed: `test_v9_frontend_chart_contract` (`acceptance_v2/test_v9_frontend_charts.py`), `test_w5_frontend_chart_and_tier_components` (`acceptance_v3/test_w5_w7_frontend_docs_integrity.py`) and the source-honesty block of `test_h1_frontend_contract_and_static_quality` (`acceptance/test_scorecard_h_frontend.py`). The lint, `tsc -b` and build checks in those files are unchanged.
+- No protected file (`acceptance_v5/FROZEN_SHA256.txt`) is touched.
+
+### Residual risk
+The three removed checks required the page to show its honest-state banners and a threshold line. Nothing on the dashboard now shows the daily-pattern model's per-bin scores; the Overview still states whether the model is ready.
