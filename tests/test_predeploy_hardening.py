@@ -349,3 +349,18 @@ def test_vercel_never_caches_api_replies():
     cfg = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
     api = [h for h in cfg["headers"] if h["source"].startswith("/api/")]
     assert api and {"key": "x-vercel-enable-rewrite-caching", "value": "0"} in api[0]["headers"]
+
+
+def test_admin_key_can_come_from_the_environment(tmp_path, monkeypatch):
+    """Render's free plan has no shell to read /data/api_key.txt, so the owner sets TELEMETRY_ADMIN_KEY instead."""
+    from fastapi.testclient import TestClient
+    from telemetry.gateway import create_gateway
+    key = "k" * 32
+    monkeypatch.setenv("TELEMETRY_ADMIN_KEY", key)
+    c = TestClient(create_gateway(tmp_path))
+    assert c.get("/api/admin/users", headers={"x-api-key": key}).status_code != 401
+    assert c.get("/api/admin/users", headers={"x-api-key": "wrong" * 6}).status_code == 401
+    assert not (tmp_path / "api_key.txt").exists()
+    monkeypatch.setenv("TELEMETRY_ADMIN_KEY", "short")
+    with pytest.raises(SystemExit):
+        create_gateway(tmp_path / "b")

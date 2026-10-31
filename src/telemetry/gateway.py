@@ -179,7 +179,10 @@ def send_mail(to: str, subject: str, body: str) -> None:
 
 def create_gateway(data_dir: Path, admin_key: str = ""):
     data_dir = Path(data_dir)
-    admin_key = admin_key or _load_or_create_key(data_dir, None)
+    env_key = os.environ.get("TELEMETRY_ADMIN_KEY", "").strip()   # hosts without a shell (Render free) cannot read /data/api_key.txt
+    if env_key and len(env_key) < 24:
+        raise SystemExit("TELEMETRY_ADMIN_KEY is set but shorter than 24 characters; use a long random value")
+    admin_key = admin_key or _load_or_create_key(data_dir, env_key or None)
     acc = Accounts(data_dir / "accounts.db")
     acc.purge()
     legacy_until = acc.created() + timedelta(days=LEGACY_DAYS)
