@@ -15,7 +15,7 @@ export const AccountPanel: React.FC = () => {
   const [keys, setKeys] = useState<DeviceKeyInfo[]>([]);
   const [label, setLabel] = useState('my laptop');
   const [fresh, setFresh] = useState('');
-  const [linking, setLinking] = useState(false);
+  const [linking, setLinking] = useState<'' | 'preparing' | 'done'>('');
   const [password, setPassword] = useState('');
   const [codes, setCodes] = useState<string[]>([]);
   const [msg, setMsg] = useState('');
@@ -33,6 +33,7 @@ export const AccountPanel: React.FC = () => {
       await fn();
     } catch (e) {
       setMsg(e instanceof Error ? e.message : 'Something went wrong');
+      setLinking('');
     }
   };
 
@@ -52,21 +53,29 @@ export const AccountPanel: React.FC = () => {
         <Button
           onClick={() => guard(async () => {
             // The key travels in the file name, so the downloaded app links itself without the user copying anything.
+            // Saved from a blob: a link to the file itself would take the server's Content-Disposition name and lose the key.
+            setLinking('preparing');
+            const res = await fetch('/HabitusConnect.exe', { cache: 'no-store' });
+            if (!res.ok) throw new Error(`The download is not available right now (HTTP ${res.status}). Try again in a minute.`);
+            const file = await res.blob();
             const key = (await accountApi.createDeviceKey(label)).key;
+            const url = URL.createObjectURL(file);
             const a = document.createElement('a');
-            a.href = '/HabitusConnect.exe';
+            a.href = url;
             a.download = `HabitusConnect-${key}.exe`;
             document.body.appendChild(a);
             a.click();
             a.remove();
-            setLinking(true);
+            setTimeout(() => URL.revokeObjectURL(url), 60_000);
+            setLinking('done');
             load();
           })}
         >
           Connect this laptop
         </Button>
-        {linking && (
-          <p className="text-xs text-[var(--sig)]">Downloading. Open the file when it finishes; this laptop appears on the dashboard about a minute later.</p>
+        {linking === 'preparing' && <p className="text-xs text-[var(--mu)]">Preparing the download (16 MB)…</p>}
+        {linking === 'done' && (
+          <p className="text-xs text-[var(--sig)]">Downloaded. Open the file; this laptop appears on the dashboard about a minute later. Nothing to paste.</p>
         )}
         {!/Windows/i.test(navigator.userAgent) && (
           <p className="text-xs text-[var(--mu)]">The download is for Windows 10 and 11. Mac and Linux are not supported yet.</p>
