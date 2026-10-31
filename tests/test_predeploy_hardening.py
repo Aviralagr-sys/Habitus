@@ -364,3 +364,13 @@ def test_admin_key_can_come_from_the_environment(tmp_path, monkeypatch):
     monkeypatch.setenv("TELEMETRY_ADMIN_KEY", "short")
     with pytest.raises(SystemExit):
         create_gateway(tmp_path / "b")
+
+
+def test_habitus_connect_accepts_only_device_keys():
+    """The download asks a user for a key; a pasted admin key, password or half a key must be refused."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from habitus_connect import valid_key
+    assert valid_key("cop_dev_abee54b4_" + "A" * 43)
+    assert valid_key("  cop_dev_abee54b4_x_y-z" + "A" * 30 + "\n")
+    for bad in ("", "cop_dev_", "cop_dev_abee54b4", "cop_dev_short_" + "A" * 43, "peer_" + "A" * 50, "my password 123", "A" * 60):
+        assert not valid_key(bad), bad

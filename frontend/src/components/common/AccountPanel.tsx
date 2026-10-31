@@ -43,9 +43,14 @@ export const AccountPanel: React.FC = () => {
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-sm text-[var(--tx)]">Device keys</h3>
+        <h3 className="text-sm text-[var(--tx)]">Connect a laptop</h3>
+        <ol className="text-xs text-[var(--mu)] leading-relaxed list-decimal pl-4 space-y-1">
+          <li>On the Windows laptop, download <a href="/HabitusConnect.exe" download className="underline text-[var(--tx)]">HabitusConnect.exe</a> and run it. If Windows says it protected your PC, click <em>More info</em> then <em>Run anyway</em>.</li>
+          <li>Click <em>Create device key</em> below and copy the key.</li>
+          <li>Paste the key when Habitus Connect asks. The laptop appears here within a minute and keeps reporting after restarts.</li>
+        </ol>
         <p className="text-xs text-[var(--mu)] leading-relaxed">
-          A device key lets one computer send data to your account and nothing else (it cannot read anything). Put it in that computer&apos;s agent key file. It is shown once.
+          A device key lets one computer send data to your account and nothing else (it cannot read anything). It is shown once.
         </p>
         <div className="flex flex-wrap gap-2">
           <input className={field} value={label} onChange={(e) => setLabel(e.target.value)} aria-label="Device label" maxLength={60} />
@@ -53,7 +58,7 @@ export const AccountPanel: React.FC = () => {
             Create device key
           </Button>
         </div>
-        {fresh && <p className="text-xs text-[var(--mu)]">On that computer save the key to a file and start the agent with <code>--key-file</code> pointing at it. Over HTTPS with a self-signed certificate, set <code>REQUESTS_CA_BUNDLE</code> to the server&apos;s <code>cert.pem</code>.</p>}
+        {fresh && <p className="text-xs text-[var(--mu)]">Paste this key into Habitus Connect on that laptop. (Running the agent yourself instead: save it to a file and pass <code>--key-file</code>.)</p>}
         {fresh && <pre className="p-3 rounded-2xl border border-[var(--ln)] font-mono text-xs break-all whitespace-pre-wrap select-all">{fresh}</pre>}
         <ul className="text-xs text-[var(--mu)] space-y-1">
           {keys.filter((k) => !k.revoked).map((k) => (
