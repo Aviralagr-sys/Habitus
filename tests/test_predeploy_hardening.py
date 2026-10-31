@@ -62,7 +62,9 @@ def _preflight(tmp_path, domain, public_url):
     for f in ("deploy/Dockerfile", "deploy/docker-compose.yml", "frontend/package-lock.json"):
         (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / f).write_text("x", encoding="utf-8")
-    (tmp_path / "vercel.json").write_text((ROOT / "vercel.json").read_text(encoding="utf-8"), encoding="utf-8")
+    v = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))   # the repo copy points at the live backend; test the placeholder state
+    v["rewrites"][0]["destination"] = "https://YOUR-BACKEND-HOST/api/:path*"
+    (tmp_path / "vercel.json").write_text(json.dumps(v), encoding="utf-8")
     (tmp_path / "deploy" / ".env").write_text(f"DOMAIN={domain}\nTELEMETRY_PUBLIC_URL={public_url}\n", encoding="utf-8")
     return subprocess.run([sys.executable, str(ROOT / "deploy" / "preflight.py")], cwd=tmp_path, capture_output=True, text=True)
 
