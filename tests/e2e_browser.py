@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     expect(dlg).to_be_hidden(); print("ok signed in after codes")
     # account page
     p.get_by_role("button", name=re.compile("Authorized|Key")).first.click(); expect(p.get_by_role("heading", name="Your account", level=1)).to_be_visible(); shot(p, "4_account"); expect(p.get_by_label("Account")).to_contain_text("E2E Tester · +919876543210"); print("ok name and phone shown on the account page")
-    p.get_by_role("button", name="Create device key").click(); k = p.locator("pre").first; expect(k).to_contain_text("cop_dev_"); dk = k.inner_text().strip(); print("ok device key created")
+    p.get_by_text("Other ways: a key for running the agent yourself").click(); p.get_by_role("button", name="Create device key").click(); k = p.locator("pre").first; expect(k).to_contain_text("cop_dev_"); dk = k.inner_text().strip(); print("ok device key created")
     r = requests.get(base + "/api/devices", headers={"X-API-Key": dk}); assert r.status_code == 403, r.status_code; print("ok device key cannot read")
     # persists across reload, then sign out
     p.reload(); expect(p.get_by_role("button", name=re.compile("Authorized|Key")).first).to_be_visible(); expect(p.get_by_role("dialog")).to_have_count(0); print("ok session survives reload")

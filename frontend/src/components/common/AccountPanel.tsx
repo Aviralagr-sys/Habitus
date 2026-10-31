@@ -15,6 +15,7 @@ export const AccountPanel: React.FC = () => {
   const [keys, setKeys] = useState<DeviceKeyInfo[]>([]);
   const [label, setLabel] = useState('my laptop');
   const [fresh, setFresh] = useState('');
+  const [linking, setLinking] = useState(false);
   const [password, setPassword] = useState('');
   const [codes, setCodes] = useState<string[]>([]);
   const [msg, setMsg] = useState('');
@@ -44,22 +45,46 @@ export const AccountPanel: React.FC = () => {
 
       <div className="space-y-2">
         <h3 className="text-sm text-[var(--tx)]">Connect a laptop</h3>
-        <ol className="text-xs text-[var(--mu)] leading-relaxed list-decimal pl-4 space-y-1">
-          <li>On the Windows laptop, download <a href="/HabitusConnect.exe" download className="underline text-[var(--tx)]">HabitusConnect.exe</a> and run it. If Windows says it protected your PC, click <em>More info</em> then <em>Run anyway</em>.</li>
-          <li>Click <em>Create device key</em> below and copy the key.</li>
-          <li>Paste the key when Habitus Connect asks. The laptop appears here within a minute and keeps reporting after restarts.</li>
-        </ol>
         <p className="text-xs text-[var(--mu)] leading-relaxed">
-          A device key lets one computer send data to your account and nothing else (it cannot read anything). It is shown once.
+          On the Windows laptop you want to watch, click the button and open the file it downloads. That is all: the laptop links itself,
+          runs in the background and keeps reporting after restarts. If Windows says it protected your PC, click <em>More info</em> then <em>Run anyway</em>.
         </p>
-        <div className="flex flex-wrap gap-2">
-          <input className={field} value={label} onChange={(e) => setLabel(e.target.value)} aria-label="Device label" maxLength={60} />
-          <Button size="sm" onClick={() => guard(async () => { setFresh((await accountApi.createDeviceKey(label)).key); load(); })}>
-            Create device key
-          </Button>
-        </div>
-        {fresh && <p className="text-xs text-[var(--mu)]">Paste this key into Habitus Connect on that laptop. (Running the agent yourself instead: save it to a file and pass <code>--key-file</code>.)</p>}
-        {fresh && <pre className="p-3 rounded-2xl border border-[var(--ln)] font-mono text-xs break-all whitespace-pre-wrap select-all">{fresh}</pre>}
+        <Button
+          onClick={() => guard(async () => {
+            // The key travels in the file name, so the downloaded app links itself without the user copying anything.
+            const key = (await accountApi.createDeviceKey(label)).key;
+            const a = document.createElement('a');
+            a.href = '/HabitusConnect.exe';
+            a.download = `HabitusConnect-${key}.exe`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setLinking(true);
+            load();
+          })}
+        >
+          Connect this laptop
+        </Button>
+        {linking && (
+          <p className="text-xs text-[var(--sig)]">Downloading. Open the file when it finishes; this laptop appears on the dashboard about a minute later.</p>
+        )}
+        {!/Windows/i.test(navigator.userAgent) && (
+          <p className="text-xs text-[var(--mu)]">The download is for Windows 10 and 11. Mac and Linux are not supported yet.</p>
+        )}
+        <details className="text-xs text-[var(--mu)]">
+          <summary className="cursor-pointer">Other ways: a key for running the agent yourself</summary>
+          <p className="mt-2 leading-relaxed">
+            A device key lets one computer send data to your account and nothing else (it cannot read anything). It is shown once.
+          </p>
+          <div className="flex flex-wrap gap-2 mt-2">
+            <input className={field} value={label} onChange={(e) => setLabel(e.target.value)} aria-label="Device label" maxLength={60} />
+            <Button size="sm" onClick={() => guard(async () => { setFresh((await accountApi.createDeviceKey(label)).key); load(); })}>
+              Create device key
+            </Button>
+          </div>
+          {fresh && <p className="mt-2">Pass it to the agent with <code>--key-file</code>, or paste it when HabitusConnect.exe asks.</p>}
+          {fresh && <pre className="mt-2 p-3 rounded-2xl border border-[var(--ln)] font-mono text-xs break-all whitespace-pre-wrap select-all">{fresh}</pre>}
+        </details>
         <ul className="text-xs text-[var(--mu)] space-y-1">
           {keys.filter((k) => !k.revoked).map((k) => (
             <li key={k.key_id} className="flex items-center justify-between gap-3">

@@ -375,3 +375,14 @@ def test_habitus_connect_accepts_only_device_keys():
     for bad in ("", "cop_dev_", "cop_dev_abee54b4", "cop_dev_short_" + "A" * 43, "peer_" + "A" * 50, "my password 123", "A" * 60):
         assert not valid_key(bad), bad
 
+
+
+def test_habitus_connect_reads_the_key_from_its_download_name():
+    """The website's button downloads HabitusConnect-<key>.exe so the user never copies a key; a browser's " (1)" is ignored."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from habitus_connect import key_from_name
+    key = "cop_dev_abee54b4_" + "Jd-BKhu_ChG51xdRWKxKTzwB0tDr1seFVSAnp5CQ74l"
+    assert key_from_name(rf"C:\Users\a b\Downloads\HabitusConnect-{key}.exe") == key
+    assert key_from_name(rf"C:\Users\a\Downloads\HabitusConnect-{key} (1).exe") == key
+    assert key_from_name(r"C:\Users\a\Downloads\HabitusConnect.exe") == ""
+    assert key_from_name(r"C:\x\HabitusConnect-cop_dev_short.exe") == ""
