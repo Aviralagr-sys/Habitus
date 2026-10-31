@@ -374,3 +374,4 @@ def test_habitus_connect_accepts_only_device_keys():
     assert valid_key("  cop_dev_abee54b4_x_y-z" + "A" * 30 + "\n")
     for bad in ("", "cop_dev_", "cop_dev_abee54b4", "cop_dev_short_" + "A" * 43, "peer_" + "A" * 50, "my password 123", "A" * 60):
         assert not valid_key(bad), bad
+

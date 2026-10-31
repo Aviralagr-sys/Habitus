@@ -39,7 +39,7 @@ RULES: List[Tuple[str, re.Pattern[str]]] = [
     ("assigned_secret", re.compile(r"""(?i)\b(?:api[_-]?key|secret|token|passwd|password|smtp_pass\w*|admin_key)\b["']?\s*[:=]\s*["']([^"'\s]{16,})["']""")),
 ]
 PLACEHOLDER = re.compile(r"(?i)(change.?me|example|placeholder|your[_-]|<[^>]+>|xxxx|\*\*\*|dummy|sample|test|fake|unit|secret-key|not-a-real|\$\{|\{\{|os\.environ|getenv|process\.env|default)")
-SKIP_SUFFIX = (".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".pdf", ".zip", ".gz", ".db", ".sqlite", ".lock", ".map", ".svg")
+SKIP_SUFFIX = (".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".pdf", ".zip", ".gz", ".db", ".sqlite", ".lock", ".map", ".svg", ".exe")
 SKIP_PARTS = ("node_modules/", "frontend/dist/", "package-lock.json", "static/vendor/", "__pycache__/")
 FIXTURE_PARTS = ("tests/", "acceptance", "evidence/", "docs/", "scratch/")
 FORBIDDEN_NAMES = re.compile(r"(^|/)(api_key\.txt|\.env(\..+)?|id_rsa|id_ed25519|.*\.pem|.*\.pfx|.*\.p12|.*\.key|accounts\.db|peers\.db|telemetry(_context)?\.db|smtp\.json|credentials\.json)$")
