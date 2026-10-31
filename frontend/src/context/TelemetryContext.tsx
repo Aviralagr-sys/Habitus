@@ -135,9 +135,12 @@ export const TelemetryProvider: React.FC<{ children: ReactNode }> = ({ children 
       if (!isMounted.current) return;
       setDevices(devList);
 
-      const targetDev = selectedDevice || pickDefaultDevice(devList);
-      if (!selectedDevice && targetDev) {
+      // A device picked under another account (or since removed) is not in this list: fall back to the default.
+      const known = devList.some((d) => d.device_id === selectedDevice);
+      const targetDev = known ? selectedDevice : pickDefaultDevice(devList);
+      if (targetDev !== selectedDevice) {
         setSelectedDevice(targetDev);
+        return;   // the change of selectedDevice triggers a fresh refresh for the right device
       }
 
       // Live monitor state is fleet-wide and independent of the selected device.
