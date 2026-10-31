@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://fraction-original-there-rapids.trycloudflare.com/api/:path*"
+      "destination": "https://fairly-cache-sue-wayne.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
