@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://habitus-api-3khw.onrender.com/api/:path*"
+      "destination": "https://neighbors-perceived-diabetes-operations.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
