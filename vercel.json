@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://fairly-cache-sue-wayne.trycloudflare.com/api/:path*"
+      "destination": "https://resources-luke-dist-enormous.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
