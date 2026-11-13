@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://responding-advantage-syracuse-touched.trycloudflare.com/api/:path*"
+      "destination": "https://costume-hockey-epinions-eating.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
