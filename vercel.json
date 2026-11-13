@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://represents-fairfield-jazz-story.trycloudflare.com/api/:path*"
+      "destination": "https://responding-advantage-syracuse-touched.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
