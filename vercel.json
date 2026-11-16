@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://kenny-near-summer-vast.trycloudflare.com/api/:path*"
+      "destination": "https://hebrew-pic-heavy-turner.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
