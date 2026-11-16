@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://hebrew-pic-heavy-turner.trycloudflare.com/api/:path*"
+      "destination": "https://wishing-below-steven-movers.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
