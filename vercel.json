@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://postal-afternoon-skilled-mini.trycloudflare.com/api/:path*"
+      "destination": "https://radar-reviewer-shapes-scoop.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
