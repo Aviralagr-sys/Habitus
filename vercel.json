@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://pack-acknowledge-finite-robertson.trycloudflare.com/api/:path*"
+      "destination": "https://modes-comparing-tenant-fraction.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
