@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://encourages-ozone-volt-apartment.trycloudflare.com/api/:path*"
+      "destination": "https://mold-retain-acoustic-theaters.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
