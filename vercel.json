@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://cup-calls-chronicles-penn.trycloudflare.com/api/:path*"
+      "destination": "https://southern-reflect-glad-reveals.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
