@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://limits-natural-hydraulic-proc.trycloudflare.com/api/:path*"
+      "destination": "https://camera-larry-competitions-republicans.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
