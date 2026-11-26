@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://receptor-bush-glenn-chart.trycloudflare.com/api/:path*"
+      "destination": "https://institutes-parade-refine-achievements.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
