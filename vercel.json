@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://spyware-structures-staffing-companion.trycloudflare.com/api/:path*"
+      "destination": "https://bell-specification-standing-branches.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
