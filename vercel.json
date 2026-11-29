@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://bell-specification-standing-branches.trycloudflare.com/api/:path*"
+      "destination": "https://santa-jail-experimental-satin.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
