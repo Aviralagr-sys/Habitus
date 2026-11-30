@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://valley-scanners-schedule-opposite.trycloudflare.com/api/:path*"
+      "destination": "https://cole-displaying-landing-candles.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
