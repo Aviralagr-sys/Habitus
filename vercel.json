@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://guns-barry-say-happy.trycloudflare.com/api/:path*"
+      "destination": "https://transportation-reserve-steel-municipal.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
