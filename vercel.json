@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://gen-horizon-railway-furthermore.trycloudflare.com/api/:path*"
+      "destination": "https://bios-expect-november-fired.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
