@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://peers-ton-motherboard-css.trycloudflare.com/api/:path*"
+      "destination": "https://matt-church-specialized-projectors.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
