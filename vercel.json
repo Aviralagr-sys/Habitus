@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://affairs-flow-mississippi-heart.trycloudflare.com/api/:path*"
+      "destination": "https://sleeve-hereby-bite-durham.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
