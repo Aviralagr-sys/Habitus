@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://interstate-constant-courses-reveal.trycloudflare.com/api/:path*"
+      "destination": "https://refers-nasa-alpine-wheat.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
