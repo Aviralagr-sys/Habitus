@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://compile-breaks-collectibles-performances.trycloudflare.com/api/:path*"
+      "destination": "https://greensboro-cotton-mining-above.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
