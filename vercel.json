@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://deals-remedy-missile-theorem.trycloudflare.com/api/:path*"
+      "destination": "https://corn-load-rolled-advances.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
