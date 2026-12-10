@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://theorem-shareware-jerusalem-boc.trycloudflare.com/api/:path*"
+      "destination": "https://flag-tap-deluxe-foster.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
