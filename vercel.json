@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://exercise-usr-drawings-hosting.trycloudflare.com/api/:path*"
+      "destination": "https://purchase-helpful-favorites-simple.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
