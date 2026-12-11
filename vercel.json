@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://divisions-omaha-kelkoo-views.trycloudflare.com/api/:path*"
+      "destination": "https://exercise-usr-drawings-hosting.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
