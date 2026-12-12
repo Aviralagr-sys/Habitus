@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://considerable-configuration-chemistry-difficulty.trycloudflare.com/api/:path*"
+      "destination": "https://proper-allowance-moderators-canvas.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
