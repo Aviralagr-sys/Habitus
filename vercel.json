@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://tired-sept-selections-repair.trycloudflare.com/api/:path*"
+      "destination": "https://beneficial-correspondence-encryption-governmental.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
