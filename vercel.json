@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://beneficial-correspondence-encryption-governmental.trycloudflare.com/api/:path*"
+      "destination": "https://agrees-spine-auctions-really.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
