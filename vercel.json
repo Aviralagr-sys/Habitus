@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://anymore-salon-game-falling.trycloudflare.com/api/:path*"
+      "destination": "https://eternal-soma-marco-packed.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
