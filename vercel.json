@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://ordinance-ira-earrings-doctor.trycloudflare.com/api/:path*"
+      "destination": "https://head-musicians-why-element.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
