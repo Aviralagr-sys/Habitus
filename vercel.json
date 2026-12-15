@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://pubs-scientists-bind-eva.trycloudflare.com/api/:path*"
+      "destination": "https://revolution-varying-correct-continually.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
