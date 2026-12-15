@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://those-buddy-frames-life.trycloudflare.com/api/:path*"
+      "destination": "https://lobby-docs-spread-survive.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
