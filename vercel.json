@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://selective-western-tariff-vital.trycloudflare.com/api/:path*"
+      "destination": "https://matched-exclusion-fruit-yards.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
