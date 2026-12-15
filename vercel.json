@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://clean-ordered-sponsorship-permissions.trycloudflare.com/api/:path*"
+      "destination": "https://verbal-softball-ant-resistant.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
