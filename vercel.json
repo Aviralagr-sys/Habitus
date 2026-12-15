@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://lobby-docs-spread-survive.trycloudflare.com/api/:path*"
+      "destination": "https://raid-liable-pointing-wrapped.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
