@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://amounts-bases-industrial-sacred.trycloudflare.com/api/:path*"
+      "destination": "https://injuries-contract-electrical-gear.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
