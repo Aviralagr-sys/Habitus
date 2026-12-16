@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://consistently-willing-player-theories.trycloudflare.com/api/:path*"
+      "destination": "https://delicious-star-bias-ecological.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
