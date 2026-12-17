@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://morgan-pockets-condition-differences.trycloudflare.com/api/:path*"
+      "destination": "https://albert-distribution-doors-standard.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
