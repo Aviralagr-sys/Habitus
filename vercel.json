@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://surveys-principal-rugby-biblical.trycloudflare.com/api/:path*"
+      "destination": "https://pursue-taylor-checks-lets.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
