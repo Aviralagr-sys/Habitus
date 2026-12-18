@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://tom-bridge-committees-lending.trycloudflare.com/api/:path*"
+      "destination": "https://guild-tent-details-dive.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
