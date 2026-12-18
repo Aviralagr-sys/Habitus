@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://musical-fda-conducting-interest.trycloudflare.com/api/:path*"
+      "destination": "https://tom-bridge-committees-lending.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
