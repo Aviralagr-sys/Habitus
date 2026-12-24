@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://ross-tenant-candles-house.trycloudflare.com/api/:path*"
+      "destination": "https://haven-counts-till-explore.trycloudflare.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
